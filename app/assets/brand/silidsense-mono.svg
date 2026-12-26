@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+    
+    <path data-part="ink" d="M128 392 L128 236 A128 128 0 0 1 384 236 L384 392 Z" fill="#fff"/>
+    <rect data-part="ink" x="84" y="380" width="344" height="48" rx="24" fill="#fff"/>
+    
+    <rect data-part="cut" x="222" y="138" width="68" height="200" rx="34" fill="#000"/>
+    <circle data-part="cut" cx="256" cy="318" r="62" fill="#000"/>
+    <rect data-part="ink" x="240" y="190" width="32" height="140" rx="16" fill="#fff"/>
+    <circle data-part="ink" cx="256" cy="318" r="40" fill="#fff"/>
+  </mask></defs><rect width="512" height="512" fill="#1C1917" mask="url(#m)"/></svg>

@@ -30,7 +30,7 @@ const config: ExpoConfig = {
     package: process.env.ANDROID_PACKAGE ?? 'com.silidsense.app',
     versionCode: 1,
     adaptiveIcon: {
-      backgroundColor: '#FFF7ED',
+      backgroundColor: '#C2410C',
       foregroundImage: './assets/android-icon-foreground.png',
       backgroundImage: './assets/android-icon-background.png',
       monochromeImage: './assets/android-icon-monochrome.png',
@@ -49,6 +49,8 @@ const config: ExpoConfig = {
   },
   plugins: [
     'expo-router',
+    // Logo on the brand tile (assets/brand/render.mjs makes splash-icon.png).
+    ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 200, backgroundColor: '#C2410C' }],
     ['expo-camera', { recordAudioAndroid: false, barcodeScannerEnabled: true }],
     ['expo-notifications', { color: '#DC2626', defaultChannel: 'heat-alerts' }],
     ['expo-build-properties', { android: { minSdkVersion: 26 } }], // Android 8+
