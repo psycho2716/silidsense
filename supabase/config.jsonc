@@ -456,6 +456,13 @@
     }
   },
 
+  // Devices authenticate with their own key (x-device-key), the class-action
+  // function checks the user's session itself, so the gateway JWT check is off.
+  "functions": {
+    "readings": { "verify_jwt": false },
+    "class-action": { "verify_jwt": false }
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

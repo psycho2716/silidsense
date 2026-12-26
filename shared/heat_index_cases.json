@@ -1,0 +1,106 @@
+{
+  "source": "NWS heat index equation worked in Fahrenheit by firmware/tools/nws_reference.py",
+  "tolerance_c": 0.1,
+  "cases": [
+    {
+      "temperature_c": 20,
+      "humidity_pct": 50,
+      "heat_index_c": 19.3611
+    },
+    {
+      "temperature_c": 25,
+      "humidity_pct": 40,
+      "heat_index_c": 24.6
+    },
+    {
+      "temperature_c": 26,
+      "humidity_pct": 80,
+      "heat_index_c": 26.7444
+    },
+    {
+      "temperature_c": 27,
+      "humidity_pct": 60,
+      "heat_index_c": 28.0812
+    },
+    {
+      "temperature_c": 28,
+      "humidity_pct": 65,
+      "heat_index_c": 30.0311
+    },
+    {
+      "temperature_c": 29,
+      "humidity_pct": 90,
+      "heat_index_c": 37.2312
+    },
+    {
+      "temperature_c": 30,
+      "humidity_pct": 50,
+      "heat_index_c": 31.0491
+    },
+    {
+      "temperature_c": 30,
+      "humidity_pct": 75,
+      "heat_index_c": 36.2996
+    },
+    {
+      "temperature_c": 31,
+      "humidity_pct": 88,
+      "heat_index_c": 43.8757
+    },
+    {
+      "temperature_c": 32,
+      "humidity_pct": 60,
+      "heat_index_c": 37.0743
+    },
+    {
+      "temperature_c": 32,
+      "humidity_pct": 70,
+      "heat_index_c": 40.4093
+    },
+    {
+      "temperature_c": 32,
+      "humidity_pct": 80,
+      "heat_index_c": 44.3686
+    },
+    {
+      "temperature_c": 33,
+      "humidity_pct": 69,
+      "heat_index_c": 43.0421
+    },
+    {
+      "temperature_c": 34,
+      "humidity_pct": 55,
+      "heat_index_c": 40.1822
+    },
+    {
+      "temperature_c": 35,
+      "humidity_pct": 10,
+      "heat_index_c": 31.9164
+    },
+    {
+      "temperature_c": 35,
+      "humidity_pct": 50,
+      "heat_index_c": 40.6754
+    },
+    {
+      "temperature_c": 36,
+      "humidity_pct": 40,
+      "heat_index_c": 39.1444
+    },
+    {
+      "temperature_c": 38,
+      "humidity_pct": 30,
+      "heat_index_c": 39.445
+    },
+    {
+      "temperature_c": 40,
+      "humidity_pct": 8,
+      "heat_index_c": 36.2024
+    },
+    {
+      "temperature_c": 41,
+      "humidity_pct": 45,
+      "heat_index_c": 54.3274
+    }
+  ]
+}
