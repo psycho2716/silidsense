@@ -367,16 +367,21 @@ void runSetupPortal() {
   wm.addParameter(&urlParam);
   wm.setConfigPortalTimeout(kSetupPortalTimeoutSec);
   wm.setBreakAfterConfig(true);
+  // A fresh random hotspot password every time, shown only on this LCD
+  // during setup, so there is no shared default password to leak.
+  char apPass[12];
+  snprintf(apPass, sizeof apPass, "%08lu", static_cast<unsigned long>(esp_random() % 100000000UL));
 
   tft.fillScreen(TFT_BLACK);
   tft.setTextColor(TFT_WHITE, TFT_BLACK);
   tft.setTextDatum(TL_DATUM);
   tft.drawString("Setup mode", 10, 10, 4);
   tft.drawString(String("Join Wi-Fi: ") + apName, 10, 50, 2);
-  tft.drawString("Then open 192.168.4.1", 10, 72, 2);
-  tft.drawString("Closes by itself after 5 minutes", 10, 94, 2);
+  tft.drawString(String("Password: ") + apPass, 10, 72, 4);
+  tft.drawString("Then open 192.168.4.1", 10, 104, 2);
+  tft.drawString("Closes by itself after 5 minutes", 10, 126, 2);
 
-  wm.startConfigPortal(apName, SILID_SETUP_AP_PASSWORD);
+  wm.startConfigPortal(apName, apPass);
 
   String key = keyParam.getValue();
   key.trim();

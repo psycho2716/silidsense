@@ -104,6 +104,8 @@ select is((select count(*)::int from pairings), 1, 'teacher: the pair is stored 
 select is((select array_agg(name) from rooms), array['Room 204'], 'teacher: sees only the paired room');
 select is((select count(*)::int from readings where room_id = :'room_b'), 0, 'teacher: no readings of unpaired rooms');
 select is((select count(*)::int from room_overview), 1, 'teacher: overview has only the paired room');
+select is((select count(*)::int from room_history(:'room_a', '2026-12-28 00:00+08', 10)), 1, 'teacher: history of a paired room');
+select is((select count(*)::int from room_history(:'room_b', '2026-12-28 00:00+08', 10)), 0, 'teacher: no history of unpaired rooms');
 select throws_ok('select key_hash from devices', '42501', null, 'teacher: device key hashes are not readable');
 select throws_ok('select pairing_code from devices', '42501', null, 'teacher: pairing codes are not readable');
 select throws_ok($$update profiles set role = 'admin'$$, '42501', null, 'teacher: cannot change own role');

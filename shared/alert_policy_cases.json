@@ -1,0 +1,51 @@
+{
+  "about": "Phone-side alert rules for the room the teacher is in. Times in ms. Each step applies decide(state, signal, current, t) (or acknowledge when `ack` is set) and checks the notice kind (null = nothing shown).",
+  "cases": [
+    { "name": "one alert per hot spell, reminders every 30 minutes",
+      "steps": [
+        { "t": 0, "current": true, "signal": { "heatIndexC": 42.3, "limitC": 42, "alertOpen": true, "alertNumber": 100, "quietHours": false }, "expect": "alert" },
+        { "t": 10000, "current": true, "signal": { "heatIndexC": 42.5, "limitC": 42, "alertOpen": true, "alertNumber": 100, "quietHours": false }, "expect": null },
+        { "t": 1799999, "current": true, "signal": { "heatIndexC": 42.5, "limitC": 42, "alertOpen": true, "alertNumber": 100, "quietHours": false }, "expect": null },
+        { "t": 1800000, "current": true, "signal": { "heatIndexC": 42.5, "limitC": 42, "alertOpen": true, "alertNumber": 100, "quietHours": false }, "expect": "reminder" },
+        { "t": 1860000, "current": true, "signal": { "heatIndexC": 42.5, "limitC": 42, "alertOpen": true, "alertNumber": 100, "quietHours": false }, "expect": null },
+        { "t": 3600000, "current": true, "signal": { "heatIndexC": 42.5, "limitC": 42, "alertOpen": true, "alertNumber": 100, "quietHours": false }, "expect": "reminder" }
+      ] },
+    { "name": "acknowledging stops reminders on this phone",
+      "steps": [
+        { "t": 0, "current": true, "signal": { "heatIndexC": 43, "limitC": 42, "alertOpen": true, "alertNumber": 100, "quietHours": false }, "expect": "alert" },
+        { "t": 60000, "ack": 100 },
+        { "t": 1800000, "current": true, "signal": { "heatIndexC": 43, "limitC": 42, "alertOpen": true, "alertNumber": 100, "quietHours": false }, "expect": null }
+      ] },
+    { "name": "no reminder while the open alert is below the limit",
+      "steps": [
+        { "t": 0, "current": true, "signal": { "heatIndexC": 42, "limitC": 42, "alertOpen": true, "alertNumber": 100, "quietHours": false }, "expect": "alert" },
+        { "t": 1800000, "current": true, "signal": { "heatIndexC": 41.5, "limitC": 42, "alertOpen": true, "alertNumber": 100, "quietHours": false }, "expect": null }
+      ] },
+    { "name": "teachers in other rooms are not disturbed; entering a room with an open alert notifies",
+      "steps": [
+        { "t": 0, "current": false, "signal": { "heatIndexC": 43, "limitC": 42, "alertOpen": true, "alertNumber": 100, "quietHours": false }, "expect": null },
+        { "t": 300000, "current": true, "signal": { "heatIndexC": 43, "limitC": 42, "alertOpen": true, "alertNumber": 100, "quietHours": false }, "expect": "alert" }
+      ] },
+    { "name": "outside monitoring hours nothing is shown",
+      "steps": [
+        { "t": 0, "current": true, "signal": { "heatIndexC": 43, "limitC": 42, "alertOpen": true, "alertNumber": 100, "quietHours": true }, "expect": null },
+        { "t": 60000, "current": true, "signal": { "heatIndexC": 43, "limitC": 42, "alertOpen": true, "alertNumber": 100, "quietHours": false }, "expect": "alert" }
+      ] },
+    { "name": "one back-to-normal notice when the alert closes",
+      "steps": [
+        { "t": 0, "current": true, "signal": { "heatIndexC": 43, "limitC": 42, "alertOpen": true, "alertNumber": 100, "quietHours": false }, "expect": "alert" },
+        { "t": 600000, "current": true, "signal": { "heatIndexC": 40, "limitC": 42, "alertOpen": false, "alertNumber": 100, "quietHours": false }, "expect": "normal" },
+        { "t": 601000, "current": true, "signal": { "heatIndexC": 40, "limitC": 42, "alertOpen": false, "alertNumber": 100, "quietHours": false }, "expect": null }
+      ] },
+    { "name": "no back-to-normal for an alert this phone never showed",
+      "steps": [
+        { "t": 0, "current": true, "signal": { "heatIndexC": 40, "limitC": 42, "alertOpen": false, "alertNumber": 100, "quietHours": false }, "expect": null }
+      ] },
+    { "name": "a new hot spell is a new alert",
+      "steps": [
+        { "t": 0, "current": true, "signal": { "heatIndexC": 43, "limitC": 42, "alertOpen": true, "alertNumber": 100, "quietHours": false }, "expect": "alert" },
+        { "t": 600000, "current": true, "signal": { "heatIndexC": 40, "limitC": 42, "alertOpen": false, "alertNumber": 100, "quietHours": false }, "expect": "normal" },
+        { "t": 900000, "current": true, "signal": { "heatIndexC": 42.2, "limitC": 42, "alertOpen": true, "alertNumber": 200, "quietHours": false }, "expect": "alert" }
+      ] }
+  ]
+}

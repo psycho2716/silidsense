@@ -82,6 +82,13 @@ select throws_ok(format('select cancel_class(%L)', :'room_a'), '42501', null,
   'teacher not paired with the room cannot cancel its class');
 reset role;
 
+select pg_temp.login('00000000-0000-0000-0000-0000000000a1');
+set local role authenticated;
+select is((select count(*)::int from alerts where id = :'alert_a'), 1, 'admin sees the alert');
+select throws_ok(format('select acknowledge_alert(%L)', :'alert_a'), '42501', null, 'admin cannot acknowledge a teacher''s alert');
+select throws_ok(format('select resume_class(%L)', :'room_a'), '42501', null, 'admin cannot resume classes');
+reset role;
+
 select pg_temp.login('00000000-0000-0000-0000-0000000000b1');
 set local role authenticated;
 select lives_ok(format('select acknowledge_alert(%L, %L)', :'alert_a', 'Opened windows, water break'),
@@ -207,6 +214,10 @@ select is((select count(*)::int from pairings where device_id = :'dev_b'), 1, 'b
 select app_private.rotate_pairing_code('Room 205') as newcode \gset
 select isnt(:'newcode'::text, :'code_b'::text, 'a leaked QR code can be replaced');
 select is((select count(*)::int from pairings where device_id = :'dev_b'), 1, 'new QR keeps existing pairings');
+
+-- retention
+select throws_ok('select app_private.purge_old_readings(5)', 'P0001', null, 'retention keeps at least 30 days');
+select is(app_private.purge_old_readings(30), 0::bigint, 'nothing to purge yet');
 
 select * from finish();
 rollback;

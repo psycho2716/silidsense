@@ -1,0 +1,59 @@
+import type { ExpoConfig } from 'expo/config';
+import fs from 'node:fs';
+
+// Public configuration only. The Supabase publishable key is safe in the app
+// (Row Level Security protects the data); never put the secret key here.
+const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL ?? 'http://127.0.0.1:54321';
+const supabaseKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '';
+// Set after `eas init` (or in EAS project settings) — needed for push tokens.
+const easProjectId = process.env.EAS_PROJECT_ID;
+// FCM for the admin's push alerts: google-services.json from the Firebase
+// project (an EAS file environment variable on EAS Build, or a local file).
+const googleServicesFile =
+  process.env.GOOGLE_SERVICES_JSON ?? (fs.existsSync('./google-services.json') ? './google-services.json' : undefined);
+
+const config: ExpoConfig = {
+  name: 'SilidSense',
+  slug: 'silidsense',
+  scheme: 'silidsense',
+  version: '1.0.0',
+  orientation: 'portrait',
+  icon: './assets/icon.png',
+  userInterfaceStyle: 'light',
+  platforms: ['android'],
+  android: {
+    package: process.env.ANDROID_PACKAGE ?? 'com.silidsense.app',
+    versionCode: 1,
+    adaptiveIcon: {
+      backgroundColor: '#FFF7ED',
+      foregroundImage: './assets/android-icon-foreground.png',
+      backgroundImage: './assets/android-icon-background.png',
+      monochromeImage: './assets/android-icon-monochrome.png',
+    },
+    googleServicesFile,
+    permissions: [
+      'android.permission.CAMERA',
+      'android.permission.BLUETOOTH_SCAN',
+      'android.permission.ACCESS_FINE_LOCATION',
+      'android.permission.ACCESS_COARSE_LOCATION',
+      'android.permission.POST_NOTIFICATIONS',
+    ],
+    blockedPermissions: ['android.permission.RECORD_AUDIO', 'android.permission.SYSTEM_ALERT_WINDOW'],
+    allowBackup: false,
+    predictiveBackGestureEnabled: false,
+  },
+  plugins: [
+    'expo-router',
+    ['expo-camera', { recordAudioAndroid: false, barcodeScannerEnabled: true }],
+    ['expo-notifications', { color: '#DC2626', defaultChannel: 'heat-alerts' }],
+    ['expo-build-properties', { android: { minSdkVersion: 26 } }], // Android 8+
+  ],
+  experiments: { typedRoutes: true },
+  extra: {
+    supabaseUrl,
+    supabaseKey,
+    ...(easProjectId ? { eas: { projectId: easProjectId } } : {}),
+  },
+};
+
+export default config;

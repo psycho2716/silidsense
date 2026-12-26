@@ -740,3 +740,35 @@ revoke all on function public.ingest_device_readings(uuid, jsonb, boolean, text)
   public.admin_push_tokens() from public, anon, authenticated;
 grant execute on function public.ingest_device_readings(uuid, jsonb, boolean, text),
   public.admin_push_tokens() to service_role;
+
+-- ------------------------------------------------------- history chart
+-- Heat index history in buckets (day: 10 min, week: 1 h, month: 6 h).
+-- SECURITY INVOKER: the caller's RLS decides which rooms they can read.
+create or replace function public.room_history(p_room_id uuid, p_from timestamptz, p_bucket_minutes int)
+returns table (bucket timestamptz, max_heat_index_c numeric, avg_heat_index_c numeric,
+               avg_temperature_c numeric, avg_humidity_pct numeric, readings bigint)
+language sql stable security invoker set search_path = '' as $$
+  select date_bin(make_interval(mins => greatest(1, least(p_bucket_minutes, 1440))), r.recorded_at, p_from) as bucket,
+         max(r.heat_index_c), round(avg(r.heat_index_c), 1), round(avg(r.temperature_c), 1),
+         round(avg(r.humidity_pct), 1), count(*)
+  from public.readings r
+  where r.room_id = p_room_id and r.recorded_at >= p_from
+    and r.recorded_at >= now() - interval '400 days'
+  group by 1 order by 1
+$$;
+revoke all on function public.room_history(uuid, timestamptz, int) from public, anon;
+grant execute on function public.room_history(uuid, timestamptz, int) to authenticated;
+
+-- ------------------------------------------------------ data retention
+-- Readings older than p_days are deleted (alerts and accounts are kept).
+-- Run by the project team, or schedule it (see README, pg_cron).
+create or replace function app_private.purge_old_readings(p_days int default 365)
+returns bigint language plpgsql security definer set search_path = '' as $$
+declare n bigint;
+begin
+  if p_days < 30 then raise exception 'Keep at least 30 days of readings'; end if;
+  delete from public.readings where recorded_at < now() - make_interval(days => p_days);
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke all on function app_private.purge_old_readings(int) from public, authenticated, service_role;
