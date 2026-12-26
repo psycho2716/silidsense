@@ -19,3 +19,4 @@ supabase/.env
 *.log
 tools/sticker/node_modules/
 tools/sticker/*.svg
+tools/ui-preview/shots/

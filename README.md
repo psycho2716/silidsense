@@ -29,8 +29,10 @@ Everything was built and tested in a cloud container. **No real hardware or phon
 | Accounts and RLS: pending/rejected/off see nothing and can do nothing; no self-registration as admin; teachers limited to paired rooms; admin reads all but cannot change settings, acknowledge or cancel; key hashes and pairing codes never readable | pgTAP (123 tests, local Supabase) | pass |
 | Readings function: device key hashed, wrong/disabled key refused, value checks, idempotent per timestamp, returns limit + class status, mirrors alerts, admin push once per alert, none outside monitoring hours, none for an alert that opened and closed while offline | Deno unit tests + end-to-end against the local stack with a mock Expo push server | pass |
 | Class cancellation only by a paired teacher, only while the latest reading (≤ 5 min old) is ≥ 42 °C, in monitoring hours; clears on Resume or at the end of monitoring hours; admin is pushed | pgTAP + end-to-end | pass |
-| Current-room selection (strongest passing signal for 30 s, leave after 2 min) and phone alert rules (one alert, 30-min reminders until acknowledged, back-to-normal once, quiet hours) | Jest **and** Kotlin JUnit on the same `shared/*.json` scenarios | see §7 for the Gradle run |
-| App typecheck and lint | `tsc`, `expo lint` | clean |
+| Current-room selection (strongest passing signal for 30 s, leave after 2 min) and phone alert rules (one alert, 30-min reminders until acknowledged, back-to-normal once, quiet hours) | Jest (45 tests) **and** Kotlin JUnit on the same `shared/*.json` scenarios, including the state round-trip the background receiver uses | pass |
+| Android build with the Kotlin module | `expo prebuild` + Gradle `assembleDebug` (local Android SDK) | APK builds; merged manifest checked (minSdk 26, receivers, foreground service type, no microphone, backup off) |
+| App typecheck, lint, JS bundle | `tsc`, `expo lint`, `expo export` (Hermes) | clean |
+| Screens and their calls to Supabase (sign-in, teacher room list limited to paired rooms, room page and history chart, alert response, admin dashboard hottest-first with Offline last, alert log with the teacher's response, account requests, pending screen) | Web preview of the same code driven by Playwright against the local stack (`tools/ui-preview`, screenshots in `docs/screenshots/`) | pass. Web has no Bluetooth: the Kotlin parts are not exercised there |
 | QR sticker | generated and decoded | decodes to `silidsense:pair:<code>` |
 
 **Needs real devices (the plan's Phase 2–6 checks):** sensor accuracy against a reference thermo-hygrometer, LCD readability from the back row, 24 h run, BLE detection with the app closed and the screen off on two phone brands, room range calibration, alert speed (≤ 90 s), pairing in bright and dim light, Wi-Fi cut of 1 hour, push alerts on a real admin phone off campus, the two-week pilot and the usability survey. See the checklist in §6.
@@ -60,6 +62,8 @@ npm install
 npm test && npm run typecheck && npm run lint
 npx expo prebuild --platform android && (cd android && ./gradlew :room-watch:testDebugUnitTest assembleDebug)
 ```
+
+**Demo data and a UI preview** (local only): `deno run --allow-net --allow-run --allow-env supabase/scripts/dev_seed.ts` creates the plan's four example rooms, an admin, a paired teacher and a pending request (password `Demo-password-1`). `SILIDSENSE_WEB_PREVIEW=1 npx expo export --platform web` builds a browser version of the app for checking screens (no Bluetooth), and `tools/ui-preview/ui_check.cjs` walks through it. The shipped app stays Android-only.
 
 The end-to-end Deno test points the functions' push sender at a mock (`supabase/functions/.env`: `EXPO_PUSH_URL=http://host.docker.internal:9555/push`). Do **not** set `EXPO_PUSH_URL` in production.
 

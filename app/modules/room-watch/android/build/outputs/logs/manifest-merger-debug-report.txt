@@ -1,0 +1,106 @@
+-- Merging decision tree log ---
+manifest
+ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:1:1-36:12
+INJECTED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:1:1-36:12
+	package
+		INJECTED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml
+	xmlns:tools
+		ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:2:3-49
+	xmlns:android
+		ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:1:11-69
+uses-feature#android.hardware.bluetooth_le
+ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:4:3-88
+	android:required
+		ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:4:62-85
+	android:name
+		ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:4:17-61
+uses-permission#android.permission.BLUETOOTH
+ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:7:3-93
+	android:maxSdkVersion
+		ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:7:64-90
+	android:name
+		ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:7:20-63
+uses-permission#android.permission.BLUETOOTH_ADMIN
+ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:8:3-99
+	android:maxSdkVersion
+		ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:8:70-96
+	android:name
+		ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:8:20-69
+uses-permission#android.permission.BLUETOOTH_SCAN
+ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:10:3-71
+	android:name
+		ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:10:20-68
+uses-permission#android.permission.ACCESS_FINE_LOCATION
+ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:13:3-77
+	android:name
+		ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:13:20-74
+uses-permission#android.permission.ACCESS_COARSE_LOCATION
+ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:14:3-79
+	android:name
+		ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:14:20-76
+uses-permission#android.permission.ACCESS_BACKGROUND_LOCATION
+ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:16:3-110
+	android:maxSdkVersion
+		ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:16:81-107
+	android:name
+		ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:16:20-80
+uses-permission#android.permission.POST_NOTIFICATIONS
+ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:17:3-75
+	android:name
+		ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:17:20-72
+uses-permission#android.permission.RECEIVE_BOOT_COMPLETED
+ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:18:3-79
+	android:name
+		ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:18:20-76
+uses-permission#android.permission.FOREGROUND_SERVICE
+ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:19:3-75
+	android:name
+		ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:19:20-72
+uses-permission#android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE
+ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:20:3-92
+	android:name
+		ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:20:20-89
+uses-permission#android.permission.FOREGROUND_SERVICE_LOCATION
+ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:21:3-84
+	android:name
+		ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:21:20-81
+application
+ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:23:3-35:17
+receiver#expo.modules.roomwatch.ScanResultReceiver
+ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:24:5-99
+	android:exported
+		ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:24:72-96
+	android:name
+		ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:24:15-71
+receiver#expo.modules.roomwatch.BootReceiver
+ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:25:5-30:16
+	android:exported
+		ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:25:66-89
+	android:name
+		ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:25:15-65
+intent-filter#action:name:android.intent.action.BOOT_COMPLETED+action:name:android.intent.action.MY_PACKAGE_REPLACED
+ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:26:7-29:23
+action#android.intent.action.BOOT_COMPLETED
+ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:27:9-71
+	android:name
+		ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:27:17-68
+action#android.intent.action.MY_PACKAGE_REPLACED
+ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:28:9-76
+	android:name
+		ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:28:17-73
+service#expo.modules.roomwatch.WatchService
+ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:31:5-34:66
+	android:exported
+		ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:33:7-31
+	android:foregroundServiceType
+		ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:34:7-63
+	android:name
+		ADDED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml:32:7-57
+uses-sdk
+INJECTED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml
+INJECTED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml
+	android:targetSdkVersion
+		INJECTED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /home/user/silidsense/app/modules/room-watch/android/src/main/AndroidManifest.xml

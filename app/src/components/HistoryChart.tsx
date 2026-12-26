@@ -25,11 +25,15 @@ export function HistoryChart({ roomId, limit }: { roomId: string; limit: number 
     return () => { alive = false; };
   }, [roomId, period]);
 
-  const max = Math.max(limit + 4, ...(points ?? []).map((p) => p.max_heat_index_c));
-  const min = Math.min(20, ...(points ?? []).map((p) => p.max_heat_index_c));
+  // y axis: from a round number below the data to one above the limit, in 4
+  // equal steps. gifted-charts subtracts yAxisOffset from the data itself, so
+  // data stays in °C; maxValue and the reference line are relative to it.
+  const values = (points ?? []).map((p) => p.max_heat_index_c);
+  const lo = Math.floor((Math.min(limit, ...values) - 4) / 2) * 2;
+  const range = Math.ceil((Math.max(limit + 2, ...values) - lo) / 4) * 4;
   const step = Math.max(1, Math.floor((points?.length ?? 1) / 4));
   const data = (points ?? []).map((p, i) => ({
-    value: p.max_heat_index_c - min,
+    value: p.max_heat_index_c,
     label: i % step === 0 ? (period === 'day' ? formatTimeManila(p.bucket) : formatDayManila(p.bucket)) : '',
   }));
 
@@ -53,16 +57,19 @@ export function HistoryChart({ roomId, limit }: { roomId: string; limit: number 
             data={data}
             width={width - space(20)}
             height={180}
-            maxValue={max - min}
+            maxValue={range}
             noOfSections={4}
-            yAxisOffset={min}
+            yAxisOffset={lo}
             color={colors.primary}
             thickness={2}
+            dataPointsColor1={colors.primary}
             hideDataPoints={data.length > 30}
             adjustToWidth
-            showReferenceLine1
-            referenceLine1Position={limit - min}
-            referenceLine1Config={{ color: colors.danger, dashWidth: 6, dashGap: 4, thickness: 1.5 }}
+            data2={data.map(() => ({ value: limit, hideDataPoint: true }))}
+            color2={colors.danger}
+            thickness2={1.5}
+            strokeDashArray2={[6, 4]}
+            hideDataPoints2
             xAxisLabelTextStyle={{ fontSize: 10, color: colors.muted }}
             yAxisTextStyle={{ fontSize: 10, color: colors.muted }}
           />

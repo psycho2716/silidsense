@@ -20,7 +20,9 @@ const config: ExpoConfig = {
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
-  platforms: ['android'],
+  // Android only. SILIDSENSE_WEB_PREVIEW=1 adds a web build for UI checks in
+  // development (no Bluetooth there); it is never shipped.
+  platforms: process.env.SILIDSENSE_WEB_PREVIEW ? ['android', 'web'] : ['android'],
   android: {
     package: process.env.ANDROID_PACKAGE ?? 'com.silidsense.app',
     versionCode: 1,

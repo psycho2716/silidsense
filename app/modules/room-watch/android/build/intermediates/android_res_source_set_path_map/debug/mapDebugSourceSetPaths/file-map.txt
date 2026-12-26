@@ -1,0 +1,9 @@
+expo.modules.roomwatch.room-watch-pngs-0 /home/user/silidsense/app/modules/room-watch/android/build/generated/res/pngs/debug
+expo.modules.roomwatch.room-watch-updated_navigation_xml-1 /home/user/silidsense/app/modules/room-watch/android/build/generated/updated_navigation_xml/debug
+expo.modules.roomwatch.room-watch-mergeDebugResources-2 /home/user/silidsense/app/modules/room-watch/android/build/intermediates/incremental/debug/mergeDebugResources/merged.dir
+expo.modules.roomwatch.room-watch-mergeDebugResources-3 /home/user/silidsense/app/modules/room-watch/android/build/intermediates/incremental/debug/mergeDebugResources/stripped.dir
+expo.modules.roomwatch.room-watch-debug-4 /home/user/silidsense/app/modules/room-watch/android/build/intermediates/merged_res/debug/mergeDebugResources
+expo.modules.roomwatch.room-watch-debug-5 /home/user/silidsense/app/modules/room-watch/android/build/intermediates/packaged_res/debug/packageDebugResources
+expo.modules.roomwatch.room-watch-debug-6 /home/user/silidsense/app/modules/room-watch/android/src/debug/res
+expo.modules.roomwatch.room-watch-main-7 /home/user/silidsense/app/modules/room-watch/android/src/main/res
+gradleHome-0 /root/.gradle

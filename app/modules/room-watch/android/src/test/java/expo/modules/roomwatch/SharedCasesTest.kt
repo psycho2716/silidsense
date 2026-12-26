@@ -8,7 +8,7 @@ import org.junit.Test
 import java.io.File
 
 /**
- * Runs the same scenarios as the app's Jest tests (shared/*.json), so the
+ * Runs the same scenarios as the app Jest tests (the JSON files in shared), so the
  * background (Kotlin) and in-app (TypeScript) rules cannot drift apart.
  */
 class SharedCasesTest {

@@ -4,12 +4,13 @@ import { RefreshControl, ScrollView, View } from 'react-native';
 import { RoomCard } from '@/components/RoomCard';
 import { colors, space } from '@/components/theme';
 import { Button, Card, ErrorText, Loading, Muted, Title } from '@/components/ui';
+import { sortRooms } from '@/lib/dashboard';
 import { useTeacher } from '@/lib/teacherContext';
 
 export default function MyRooms() {
   const t = useTeacher();
   const current = t.rooms.find((r) => r.room_id === t.currentRoomId);
-  const others = t.rooms.filter((r) => r.room_id !== t.currentRoomId);
+  const others = sortRooms(t.rooms.filter((r) => r.room_id !== t.currentRoomId), t.now);
   const btOff = t.status && !t.status.bluetoothOn;
   const noPerm = t.status && !t.status.permission;
 

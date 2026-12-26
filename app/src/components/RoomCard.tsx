@@ -13,8 +13,11 @@ export function RoomCard({ room, now, onPress, liveHeatIndex, isCurrent }: {
   const state = roomState(room, now);
   const hi = liveHeatIndex ?? room.heat_index_c;
   const live = state !== 'offline' && state !== 'sensor';
+  const status = statusText(room, now, formatTimeManila);
+  // The badge already names the level; show the status line only when it adds something.
+  const showStatus = !live || status.includes(':');
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${room.name}, ${statusText(room, now, formatTimeManila)}`}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${room.name}, ${status}`}>
       <Card style={isCurrent ? { borderColor: colors.primary, borderWidth: 2 } : undefined}>
         <Row style={{ justifyContent: 'space-between' }}>
           <View style={{ flexShrink: 1 }}>
@@ -31,7 +34,7 @@ export function RoomCard({ room, now, onPress, liveHeatIndex, isCurrent }: {
           {live ? (
             <Muted>Temp {formatC(room.temperature_c)} · Humidity {room.humidity_pct === null ? '–' : `${Math.round(room.humidity_pct)}%`}</Muted>
           ) : null}
-          <Muted style={{ marginTop: space(1) }}>{statusText(room, now, formatTimeManila)}</Muted>
+          {showStatus ? <Muted style={{ marginTop: space(1) }}>{status}</Muted> : null}
         </Row>
       </Card>
     </Pressable>
