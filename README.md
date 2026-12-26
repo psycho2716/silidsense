@@ -113,7 +113,7 @@ Parts and wiring as in the plan: SHT41 to 3.3 V/GND, SDA 21, SCL 22; ILI9341 SCK
 
 1. In `firmware/platformio.ini` set `SILID_DEFAULT_API_URL` to `https://<ref>.supabase.co/functions/v1/readings`, then `pio run -e esp32dev -t upload`.
 2. On first start (or when the BOOT button is held while powering up) the LCD shows **Setup mode**, a hotspot name and a **one-time password**. Join it from a phone, open `192.168.4.1`, choose the teachers' 2.4 GHz Wi-Fi, and enter the device key from step 6 above. The page never shows the stored key, and it closes after 5 minutes. A Wi-Fi drop never reopens it.
-3. Within 30 s the LCD shows the room name from the server, the heat index and "Wi-Fi OK". The device trusts only the Google Trust Services and ISRG roots (`firmware/src/root_ca.h`) and refuses plain HTTP. Supabase has dropped the old CBC TLS 1.2 ciphers; the ESP32 uses AES-GCM, so this is fine.
+3. Within 30 s the LCD shows the room name from the server, the heat index and "Wi-Fi OK". The device trusts only the Google Trust Services and ISRG roots (`firmware/src/root_ca.h`) and refuses plain HTTP. Supabase has dropped the old CBC TLS 1.2 ciphers; the ESP32 uses AES-GCM, so this is fine. If the school network blocks NTP, the device takes its clock from the server's reply (this Arduino core does not check certificate dates, so the first verified call works without the time).
 4. Mount it about 1.5 m high beside the board, out of sun and airflow, with the sensor outside and below the box. Stick the QR sticker on the front.
 5. **Room range**: walk from the farthest corner to the hallway and the next room with a phone, then set the weakest signal that still counts as "in this room":
    ```sql
