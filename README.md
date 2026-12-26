@@ -64,7 +64,7 @@ npm test && npm run typecheck && npm run lint
 npx expo prebuild --platform android && (cd android && ./gradlew :room-watch:testDebugUnitTest assembleDebug)
 ```
 
-**Demo data and a UI preview** (local only): `deno run --allow-net --allow-run --allow-env supabase/scripts/dev_seed.ts` creates the plan's four example rooms, an admin, a paired teacher and a pending request (password `Demo-password-1`). `SILIDSENSE_WEB_PREVIEW=1 npx expo export --platform web` builds a browser version of the app for checking screens (no Bluetooth), and `tools/ui-preview/ui_check.cjs` walks through it. The shipped app stays Android-only.
+**Demo data and a UI preview** (local only): `deno run --allow-net --allow-run --allow-env --allow-read supabase/scripts/dev_seed.ts` creates the plan's four example rooms, an admin, a paired teacher and a pending request (password `Demo-password-1`). `SILIDSENSE_WEB_PREVIEW=1 npx expo export --platform web` builds a browser version of the app for checking screens (no Bluetooth), and `tools/ui-preview/ui_check.cjs` walks through it. The shipped app stays Android-only.
 
 The end-to-end Deno test points the functions' push sender at a mock (`supabase/functions/.env`: `EXPO_PUSH_URL=http://host.docker.internal:9555/push`). Do **not** set `EXPO_PUSH_URL` in production.
 

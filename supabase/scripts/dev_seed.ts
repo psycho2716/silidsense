@@ -1,11 +1,19 @@
 // Demo data for the LOCAL stack only (npx supabase start):
-//   deno run --allow-net --allow-run --allow-env supabase/scripts/dev_seed.ts
+//   deno run --allow-net --allow-run --allow-env --allow-read supabase/scripts/dev_seed.ts
 // Creates 4 rooms like the plan's example, an admin, an approved teacher
 // paired with two rooms, a pending request, an hour of readings and an open
 // alert in Room 204. Refuses to run against anything but 127.0.0.1.
 const API = "http://127.0.0.1:54321";
 const DB = "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
-const SECRET = "sb_secret_N7UND0UgjKTVK-Uodkm0Hg_xSvEMPvz"; // local demo key
+async function localKeys(): Promise<{ secret: string; publishable: string }> {
+  // Read the local stack's keys at run time (never stored in the repository).
+  const root = new URL("../../", import.meta.url).pathname;
+  const out = await new Deno.Command("npx", { args: ["supabase", "status", "-o", "json"], cwd: root, stderr: "null" }).output();
+  const text = new TextDecoder().decode(out.stdout);
+  const j = JSON.parse(text.slice(text.indexOf("{")));
+  return { secret: j.SECRET_KEY, publishable: j.PUBLISHABLE_KEY };
+}
+const SECRET = (await localKeys()).secret;
 const PASSWORD = "Demo-password-1";
 
 async function sql(q: string): Promise<string> {

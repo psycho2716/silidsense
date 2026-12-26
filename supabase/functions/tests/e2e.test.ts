@@ -10,10 +10,21 @@ import { assert, assertEquals } from "@std/assert";
 
 const API = Deno.env.get("SUPABASE_API_URL") ?? "http://127.0.0.1:54321";
 const DB = Deno.env.get("SUPABASE_DB_URL") ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
-const SECRET = Deno.env.get("SUPABASE_SECRET_KEY") ?? "sb_secret_N7UND0UgjKTVK-Uodkm0Hg_xSvEMPvz"; // local demo key
-const PUBLISHABLE = Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH"; // local demo key
+async function localKeys(): Promise<{ secret: string; publishable: string }> {
+  // Read the local stack's keys at run time (never stored in the repository).
+  const root = new URL("../../../", import.meta.url).pathname;
+  const out = await new Deno.Command("npx", { args: ["supabase", "status", "-o", "json"], cwd: root, stderr: "null" }).output();
+  const text = new TextDecoder().decode(out.stdout);
+  const j = JSON.parse(text.slice(text.indexOf("{")));
+  return { secret: j.SECRET_KEY, publishable: j.PUBLISHABLE_KEY };
+}
+const keys = Deno.env.get("SUPABASE_SECRET_KEY")
+  ? { secret: Deno.env.get("SUPABASE_SECRET_KEY")!, publishable: Deno.env.get("SUPABASE_PUBLISHABLE_KEY")! }
+  : await localKeys().catch(() => ({ secret: "", publishable: "" }));
+const SECRET = keys.secret;
+const PUBLISHABLE = keys.publishable;
 
-const stackUp = await fetch(`${API}/auth/v1/health`, { headers: { apikey: PUBLISHABLE } })
+const stackUp = !!PUBLISHABLE && await fetch(`${API}/auth/v1/health`, { headers: { apikey: PUBLISHABLE } })
   .then((r) => { r.body?.cancel(); return r.ok; }).catch(() => false);
 
 async function sql(query: string): Promise<string> {
