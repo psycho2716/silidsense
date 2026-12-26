@@ -1,0 +1,7 @@
+{
+  "name": "silid_core",
+  "version": "1.0.0",
+  "description": "Hardware-free SilidSense logic: heat index, levels, alert rules, offline buffer, BLE payload",
+  "frameworks": "*",
+  "platforms": "*"
+}

@@ -1,0 +1,19 @@
+# firmware
+firmware/.pio/
+# app
+app/node_modules/
+app/.expo/
+app/android/
+app/ios/
+app/dist/
+app/*.apk
+app/.env
+app/.env.local
+# supabase
+supabase/.temp/
+supabase/.branches/
+supabase/functions/.env
+supabase/.env
+# misc
+.DS_Store
+*.log
