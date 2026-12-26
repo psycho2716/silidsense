@@ -72,7 +72,7 @@ The end-to-end Deno test points the functions' push sender at a mock (`supabase/
 
 ## 3. Deploying the backend (Supabase)
 
-1. **Create the project** (Singapore region, free plan is enough for a 5-room pilot). Note the project ref, the URL and the **publishable** key (Settings → API Keys).
+1. **Create the project** in the Supabase account dedicated to SilidSense (that account is used for this project only), Singapore region; the free plan is enough for a 5-room pilot. Note the project ref, the URL and the **publishable** key (Settings → API Keys).
 2. **Apply the schema and functions**
    ```bash
    npx supabase login
