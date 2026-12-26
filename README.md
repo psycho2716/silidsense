@@ -47,7 +47,7 @@ Requirements: Node 22+, Docker, Python 3 + PlatformIO (`pip install platformio`)
 # Database + Edge Functions (local)
 npx supabase start            # prints local URL and demo keys
 npx supabase db reset         # applies supabase/migrations
-npx supabase test db          # pgTAP: supabase/tests/database
+npx supabase test db          # pgTAP: supabase/tests/database (expects a freshly reset database, without the demo seed)
 cd supabase/functions && deno task test   # unit + end-to-end (needs the local stack)
 
 # Firmware
