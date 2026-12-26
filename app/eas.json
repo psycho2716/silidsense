@@ -6,8 +6,8 @@
   "build": {
     "base": {
       "env": {
-        "EXPO_PUBLIC_SUPABASE_URL": "https://YOUR-PROJECT-REF.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_REPLACE_ME"
+        "EXPO_PUBLIC_SUPABASE_URL": "https://rpdogixkdurqcnuaclqb.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_uzYzF6ft2n1SgDpnz9DI2Q_-lByc6Bj"
       },
       "android": {
         "buildType": "apk"

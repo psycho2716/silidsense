@@ -72,16 +72,27 @@ The end-to-end Deno test points the functions' push sender at a mock (`supabase/
 
 ## 3. Deploying the backend (Supabase)
 
-1. **Create the project** in the Supabase account dedicated to SilidSense (that account is used for this project only), Singapore region; the free plan is enough for a 5-room pilot. Note the project ref, the URL and the **publishable** key (Settings → API Keys).
-2. **Apply the schema and functions**
+**Deployed 2026-12-26.** Project `silidsense`, ref **`rpdogixkdurqcnuaclqb`**, region `ap-southeast-1` (Singapore), free plan, in the organization "Hobby Projects" of the Supabase account dedicated to SilidSense.
+URL `https://rpdogixkdurqcnuaclqb.supabase.co`; device endpoint `https://rpdogixkdurqcnuaclqb.supabase.co/functions/v1/readings`. The publishable key is in `app/eas.json`. The database password was generated at random and not kept: reset it in Settings → Database if you ever need a direct connection.
+
+What was done and checked:
+- Migration `20261226115848_init_schema` applied (through the Management API's SQL endpoint) and recorded in `supabase_migrations.schema_migrations`, so `db push` will not apply it again.
+- Edge Functions `readings` and `class-action` deployed with `verify_jwt = false`. `EXPO_PUSH_URL` is not set in production.
+- Auth: email provider on, confirm email on, minimum password 8 with lower, upper case and digits, anonymous sign-ins off.
+- Security advisor: no warnings about `anon`. It flags the nine `public.*` RPCs the app calls (`pair_device`, `cancel_class`, `review_account`, ...) as SECURITY DEFINER callable by `authenticated`. That is intended: each checks the caller's role or room pairing, sets `search_path = ''`, and is closed to `anon`.
+- Smoke test: a wrong `x-device-key` gets 401; a throwaway room took one valid reading (200, with the room settings in the reply) and was deleted again.
+
+To redeploy after a change (CLI 3.x):
+
+1. **Schema and functions**
    ```bash
-   npx supabase login
-   npx supabase link --project-ref <ref>
-   npx supabase db push
-   npx supabase functions deploy readings
-   npx supabase functions deploy class-action
+   export SUPABASE_ACCESS_TOKEN=...            # personal access token of the SilidSense account
+   npx supabase db push --remote=rpdogixkdurqcnuaclqb      # needs direct database access
+   npx supabase functions deploy readings --project-ref rpdogixkdurqcnuaclqb --use-api
+   npx supabase functions deploy class-action --project-ref rpdogixkdurqcnuaclqb --use-api
    ```
    `supabase/config.jsonc` sets `verify_jwt = false` for both: devices authenticate with their own key, and `class-action` checks the teacher's session itself.
+2. **New project from scratch**: create it in Singapore on the free plan, then do step 1 with its ref and the settings below.
 3. **Auth settings** (Authentication → Sign In / Providers, and → Policies): email provider on, **Confirm email on**, minimum password length 8 with upper/lower case and digits, anonymous sign-ins off. Set the Site URL to anything you control; the app does not need email links beyond confirmation.
 4. **Optional secret**: if you turn on "enhanced security for push notifications" in Expo, add `EXPO_ACCESS_TOKEN` as an Edge Function secret.
 5. **First admin** (the project team, in the SQL editor): the admin registers in the app like a teacher, confirms their email, then:
@@ -102,9 +113,9 @@ The end-to-end Deno test points the functions' push sender at a mock (`supabase/
 
 ## 4. Building the Android app (Expo / EAS)
 
-1. `cd app && npx eas-cli@latest init`. This creates the expo.dev project; put its id in `EAS_PROJECT_ID` (EAS environment variable), which push tokens need.
+1. **Done:** the expo.dev project is `@ejm/silidsense`, id `4508a30b-3ad2-4c32-963c-ff6e817ac32c`. `app.config.ts` uses it as the default; `EAS_PROJECT_ID` / `EAS_OWNER` override it for a fork. (The project icon on expo.dev was not uploaded; set it there if wanted.)
 2. **Firebase (admin push)**: create a Firebase project and an Android app with package `com.silidsense.app` (or set `ANDROID_PACKAGE`). Download `google-services.json` and add it as an EAS **file** environment variable named `GOOGLE_SERVICES_JSON`. Upload the FCM V1 service account key in expo.dev → project → Credentials → Android.
-3. Set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `app/eas.json` (or as EAS environment variables). Never the secret key.
+3. **Done:** `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `app/eas.json` point at the deployed project (the publishable key is public by design). Never put the secret key there.
 4. Build an APK: `npx eas-cli build -p android --profile preview` (or `development` for a dev client). The free plan allows about 15 Android builds a month; JS-only changes do not need a new build when using the development client.
 5. Teachers install the APK from the build link or its QR code. Register the free Android developer account for student projects before the pilot (Google's 2027 sideloading verification).
 
@@ -112,7 +123,7 @@ The end-to-end Deno test points the functions' push sender at a mock (`supabase/
 
 Parts and wiring as in the plan: SHT41 to 3.3 V/GND, SDA 21, SCL 22; ILI9341 SCK 18, MOSI 23, CS 5, DC 16, RST 17, LED 3.3 V.
 
-1. In `firmware/platformio.ini` set `SILID_DEFAULT_API_URL` to `https://<ref>.supabase.co/functions/v1/readings`, then `pio run -e esp32dev -t upload`.
+1. `firmware/platformio.ini` already sets `SILID_DEFAULT_API_URL` to `https://rpdogixkdurqcnuaclqb.supabase.co/functions/v1/readings`; run `pio run -e esp32dev -t upload`.
 2. On first start (or when the BOOT button is held while powering up) the LCD shows **Setup mode**, a hotspot name and a **one-time password**. Join it from a phone, open `192.168.4.1`, choose the teachers' 2.4 GHz Wi-Fi, and enter the device key from step 6 above. The page never shows the stored key, and it closes after 5 minutes. A Wi-Fi drop never reopens it.
 3. Within 30 s the LCD shows the room name from the server, the heat index and "Wi-Fi OK". The device trusts only the Google Trust Services and ISRG roots (`firmware/src/root_ca.h`) and refuses plain HTTP. Supabase has dropped the old CBC TLS 1.2 ciphers; the ESP32 uses AES-GCM, so this is fine. If the school network blocks NTP, the device takes its clock from the server's reply (this Arduino core does not check certificate dates, so the first verified call works without the time).
 4. Mount it about 1.5 m high beside the board, out of sun and airflow, with the sensor outside and below the box. Stick the QR sticker on the front.

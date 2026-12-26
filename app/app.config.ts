@@ -5,8 +5,10 @@ import fs from 'node:fs';
 // (Row Level Security protects the data); never put the secret key here.
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL ?? 'http://127.0.0.1:54321';
 const supabaseKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '';
-// Set after `eas init` (or in EAS project settings) — needed for push tokens.
-const easProjectId = process.env.EAS_PROJECT_ID;
+// The expo.dev project (created with `eas init`); needed for EAS Build and
+// push tokens. Not secret. EAS_PROJECT_ID / EAS_OWNER override it for a fork.
+const easProjectId = process.env.EAS_PROJECT_ID ?? '4508a30b-3ad2-4c32-963c-ff6e817ac32c';
+const easOwner = process.env.EAS_OWNER ?? 'ejm';
 // FCM for the admin's push alerts: google-services.json from the Firebase
 // project (an EAS file environment variable on EAS Build, or a local file).
 const googleServicesFile =
@@ -15,6 +17,7 @@ const googleServicesFile =
 const config: ExpoConfig = {
   name: 'SilidSense',
   slug: 'silidsense',
+  owner: easOwner,
   scheme: 'silidsense',
   version: '1.0.0',
   orientation: 'portrait',
