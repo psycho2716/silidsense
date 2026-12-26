@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- tile -->
+  <rect width="512" height="512" rx="113" fill="#C2410C"/>
+  <!-- the room: an arched classroom door on its threshold -->
+  <path d="M128 392 L128 236 A128 128 0 0 1 384 236 L384 392 Z" fill="#FFFFFF"/>
+  <rect x="84" y="380" width="344" height="48" rx="24" fill="#FFFFFF"/>
+  <!-- the sense: a thermometer cut into the door, reading high -->
+  <rect x="222" y="138" width="68" height="200" rx="34" fill="#C2410C"/>
+  <circle cx="256" cy="318" r="62" fill="#C2410C"/>
+  <rect x="240" y="190" width="32" height="140" rx="16" fill="#FACC15"/>
+  <circle cx="256" cy="318" r="40" fill="#FACC15"/>
+</svg>
