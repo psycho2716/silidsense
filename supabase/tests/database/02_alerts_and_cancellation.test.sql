@@ -194,6 +194,20 @@ select is(jsonb_array_length(:'r9'::jsonb -> 'notify'), 0, 'opened and closed wh
 select isnt((select closed_at from alerts where room_id = :'room_a' and alert_number = 1767500000), null,
   'backlog alert closed');
 
+-- Backlog sent in two batches: the first batch (alert still open at its
+-- end, but old) must not notify; the second closes it -> nothing at all.
+select app_private.ingest_readings(:'dev_b', jsonb_build_array(
+  pg_temp.rd('2027-01-04 10:12:00', 43.0, 1767600000, true)), true, '1.0.0') as r10 \gset
+select is(jsonb_array_length(:'r10'::jsonb -> 'notify'), 0, 'old backlog batch with an open alert: no push yet');
+select app_private.ingest_readings(:'dev_b', jsonb_build_array(
+  pg_temp.rd('2027-01-04 10:50:00', 39.0, 1767600000, false),
+  pg_temp.rd('2027-01-04 10:59:45', 39.0, 0, false)), true, '1.0.0') as r11 \gset
+select is(jsonb_array_length(:'r11'::jsonb -> 'notify'), 0, 'closed before the device caught up: never pushed');
+-- caught up and still open -> pushed
+select app_private.ingest_readings(:'dev_b', jsonb_build_array(
+  pg_temp.rd('2027-01-04 10:59:50', 43.0, 1767700000, true)), true, '1.0.0') as r12 \gset
+select is(jsonb_array_length(:'r12'::jsonb -> 'notify'), 1, 'caught up and still open: admin pushed');
+
 -- A device restart that lost its alert state closes the stale alert.
 select app_private.ingest_readings(:'dev_b', jsonb_build_array(
   pg_temp.rd('2027-01-04 11:00:00', 30.0, 0, false)), true, '1.0.0');

@@ -534,6 +534,7 @@ declare
   v_dupes int := 0;
   v_notify jsonb := '[]'::jsonb;
   v_latest numeric;
+  v_latest_at timestamptz;
   a record;
 begin
   select * into v_dev from public.devices where id = p_device_id and not disabled;
@@ -583,12 +584,15 @@ begin
      set last_seen_at = now(), sensor_ok = p_sensor_ok, firmware = left(p_firmware, 20)
    where id = v_dev.id;
 
-  select x.heat_index_c into v_latest from public.readings x
+  select x.heat_index_c, x.recorded_at into v_latest, v_latest_at from public.readings x
    where x.room_id = v_room.id order by x.recorded_at desc limit 1;
 
-  -- Admin notifications: only during monitoring hours. An alert that opened
-  -- and closed while the device was offline produces none.
-  if app_private.in_monitoring_hours(v_room.id) then
+  -- Admin notifications: only during monitoring hours, and only once the
+  -- device has caught up with its offline backlog (latest reading within
+  -- 3 minutes), so an alert that opened and closed while the device was
+  -- offline produces none.
+  if app_private.in_monitoring_hours(v_room.id)
+     and v_latest_at >= app_private.clock() - interval '3 minutes' then
     for a in select * from public.alerts
               where room_id = v_room.id and closed_at is null and alert_number > 0
                 and admin_notified_at is null

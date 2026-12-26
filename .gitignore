@@ -17,3 +17,5 @@ supabase/.env
 # misc
 .DS_Store
 *.log
+tools/sticker/node_modules/
+tools/sticker/*.svg

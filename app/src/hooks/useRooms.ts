@@ -41,7 +41,7 @@ export function useRooms(enabled = true) {
       }, 1500);
     };
     const channel = supabase
-      .channel('room-updates')
+      .channel(`room-updates-${Math.random().toString(36).slice(2)}`)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'readings' }, refreshSoon)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'alerts' }, refreshSoon)
       .subscribe();

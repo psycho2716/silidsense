@@ -1,0 +1,158 @@
+# SilidSense
+
+**Design and Development of an IoT-Based Classroom Environment Monitoring and Mobile Notification System with Automated Temperature Alerts**
+
+An ESP32 in each classroom measures temperature and humidity, works out the heat index (US NWS equation) and shows it on a 2.8" LCD with the PAGASA/DepEd level colour. Teachers pair with rooms by scanning each room's QR sticker once. The paired teacher who is **in** the room gets the Bluetooth heat alert, even with the app closed and no internet, and can cancel the current class at the Danger level (≥ 42 °C). The admin approves accounts, gets a push alert for every room and watches a live dashboard. There is one Android app for both roles (Expo React Native), and no web app.
+
+| Folder | What it is |
+| --- | --- |
+| `firmware/` | PlatformIO project (Arduino C++, ESP32 DevKit). `lib/silid_core` holds all decisions (heat index, levels, alert rules, offline buffer, BLE payload, LCD layout) as plain C++ with host unit tests; `src/main.cpp` is the hardware glue (SHT41, ILI9341 via TFT_eSPI, NimBLE, WiFiManager, verified HTTPS). |
+| `supabase/` | Postgres migration (7 tables, RLS, RPCs), Edge Functions `readings` (devices) and `class-action` (teachers), pgTAP tests and Deno tests. |
+| `app/` | Expo SDK 58 + TypeScript app (Expo Router). `modules/room-watch` is the local Expo module in Kotlin for background Bluetooth room detection and the teacher's alerts. |
+| `shared/` | Test scenarios shared across languages: heat index vectors, current-room selection and phone alert rules. TypeScript (Jest) and Kotlin (JUnit) both run them. |
+| `tools/sticker/` | Prints a room's pairing QR sticker (SVG). |
+
+---
+
+## 1. What has been tested, and what has not
+
+Everything was built and tested in a cloud container. **No real hardware or phone was used.**
+
+| Area | Tested here | Result |
+| --- | --- | --- |
+| Heat index (NWS + adjustments), 20 temperature/humidity pairs vs an independent reference | C++ (Unity), TypeScript (Jest), Deno | Within 0.1 °C; 32 °C / 70 % → 40.4 °C as in the plan |
+| Levels and boundaries (41.6 stays Extreme caution; 42.0 is Danger; levels are decided on the value shown) | C++, TS | pass |
+| Alert rules on the device: opens after 2 readings at or above the limit; closes after 5 min at least 1 °C below; restart-safe; unique alert numbers | C++ host tests | pass |
+| Sensor range check 0–60 °C / 0–100 %, offline buffer of 1 h (120 readings), dedupe by timestamp, monitoring hours | C++, Deno, SQL | pass |
+| LCD content (top line, number, level bar, HEAT ALERT, CLASS CANCELLED, No Wi-Fi, Sensor problem) | C++ view-model tests | pass (drawing itself not seen on a panel) |
+| ESP32 firmware compiles (`pio run`) | PlatformIO | RAM 18.6 %, flash 69 % |
+| Accounts and RLS: pending/rejected/off see nothing and can do nothing; no self-registration as admin; teachers limited to paired rooms; admin reads all but cannot change settings, acknowledge or cancel; key hashes and pairing codes never readable | pgTAP (123 tests, local Supabase) | pass |
+| Readings function: device key hashed, wrong/disabled key refused, value checks, idempotent per timestamp, returns limit + class status, mirrors alerts, admin push once per alert, none outside monitoring hours, none for an alert that opened and closed while offline | Deno unit tests + end-to-end against the local stack with a mock Expo push server | pass |
+| Class cancellation only by a paired teacher, only while the latest reading (≤ 5 min old) is ≥ 42 °C, in monitoring hours; clears on Resume or at the end of monitoring hours; admin is pushed | pgTAP + end-to-end | pass |
+| Current-room selection (strongest passing signal for 30 s, leave after 2 min) and phone alert rules (one alert, 30-min reminders until acknowledged, back-to-normal once, quiet hours) | Jest **and** Kotlin JUnit on the same `shared/*.json` scenarios | see §7 for the Gradle run |
+| App typecheck and lint | `tsc`, `expo lint` | clean |
+| QR sticker | generated and decoded | decodes to `silidsense:pair:<code>` |
+
+**Needs real devices (the plan's Phase 2–6 checks):** sensor accuracy against a reference thermo-hygrometer, LCD readability from the back row, 24 h run, BLE detection with the app closed and the screen off on two phone brands, room range calibration, alert speed (≤ 90 s), pairing in bright and dim light, Wi-Fi cut of 1 hour, push alerts on a real admin phone off campus, the two-week pilot and the usability survey. See the checklist in §6.
+
+---
+
+## 2. Local development
+
+Requirements: Node 22+, Docker, Python 3 + PlatformIO (`pip install platformio`), Deno 2 (`npm i -g deno`), and for Android builds JDK 17+ with the Android SDK.
+
+```bash
+# Database + Edge Functions (local)
+npx supabase start            # prints local URL and demo keys
+npx supabase db reset         # applies supabase/migrations
+npx supabase test db          # pgTAP: supabase/tests/database
+cd supabase/functions && deno task test   # unit + end-to-end (needs the local stack)
+
+# Firmware
+cd firmware
+pio test -e native            # host unit tests
+pio run -e esp32dev           # ESP32 build;  pio run -t upload  to flash
+
+# App
+cd app
+cp .env.example .env.local    # local Supabase URL and publishable key
+npm install
+npm test && npm run typecheck && npm run lint
+npx expo prebuild --platform android && (cd android && ./gradlew :room-watch:testDebugUnitTest assembleDebug)
+```
+
+The end-to-end Deno test points the functions' push sender at a mock (`supabase/functions/.env`: `EXPO_PUSH_URL=http://host.docker.internal:9555/push`). Do **not** set `EXPO_PUSH_URL` in production.
+
+---
+
+## 3. Deploying the backend (Supabase)
+
+1. **Create the project** (Singapore region, free plan is enough for a 5-room pilot). Note the project ref, the URL and the **publishable** key (Settings → API Keys).
+2. **Apply the schema and functions**
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref <ref>
+   npx supabase db push
+   npx supabase functions deploy readings
+   npx supabase functions deploy class-action
+   ```
+   `supabase/config.jsonc` sets `verify_jwt = false` for both: devices authenticate with their own key, and `class-action` checks the teacher's session itself.
+3. **Auth settings** (Authentication → Sign In / Providers, and → Policies): email provider on, **Confirm email on**, minimum password length 8 with upper/lower case and digits, anonymous sign-ins off. Set the Site URL to anything you control; the app does not need email links beyond confirmation.
+4. **Optional secret**: if you turn on "enhanced security for push notifications" in Expo, add `EXPO_ACCESS_TOKEN` as an Edge Function secret.
+5. **First admin** (the project team, in the SQL editor): the admin registers in the app like a teacher, confirms their email, then:
+   ```sql
+   select app_private.promote_to_admin('admin@school.edu.ph');
+   ```
+   A second admin can be promoted the same way. An admin who also teaches uses a separate teacher account.
+6. **Rooms and devices**, one per room:
+   ```sql
+   select * from app_private.create_room_with_device('Room 204', 'Main building');
+   -- returns room_id, device_key (shown ONCE), pairing_code, bluetooth_id
+   ```
+   Keep the `device_key` only until it has been entered on the device. Print the sticker:
+   ```bash
+   cd tools/sticker && npm install && node make-sticker.mjs "Room 204" <pairing_code>
+   ```
+7. **Housekeeping**: the free plan pauses a project after a week without activity; check it before the defense. Readings grow by about 86,400 per room per month; to keep a year: `select app_private.purge_old_readings(365);` (or schedule it with pg_cron).
+
+## 4. Building the Android app (Expo / EAS)
+
+1. `cd app && npx eas-cli@latest init`. This creates the expo.dev project; put its id in `EAS_PROJECT_ID` (EAS environment variable), which push tokens need.
+2. **Firebase (admin push)**: create a Firebase project and an Android app with package `com.silidsense.app` (or set `ANDROID_PACKAGE`). Download `google-services.json` and add it as an EAS **file** environment variable named `GOOGLE_SERVICES_JSON`. Upload the FCM V1 service account key in expo.dev → project → Credentials → Android.
+3. Set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `app/eas.json` (or as EAS environment variables). Never the secret key.
+4. Build an APK: `npx eas-cli build -p android --profile preview` (or `development` for a dev client). The free plan allows about 15 Android builds a month; JS-only changes do not need a new build when using the development client.
+5. Teachers install the APK from the build link or its QR code. Register the free Android developer account for student projects before the pilot (Google's 2027 sideloading verification).
+
+## 5. Installing a classroom device
+
+Parts and wiring as in the plan: SHT41 to 3.3 V/GND, SDA 21, SCL 22; ILI9341 SCK 18, MOSI 23, CS 5, DC 16, RST 17, LED 3.3 V.
+
+1. In `firmware/platformio.ini` set `SILID_DEFAULT_API_URL` to `https://<ref>.supabase.co/functions/v1/readings`, then `pio run -e esp32dev -t upload`.
+2. On first start (or when the BOOT button is held while powering up) the LCD shows **Setup mode**, a hotspot name and a **one-time password**. Join it from a phone, open `192.168.4.1`, choose the teachers' 2.4 GHz Wi-Fi, and enter the device key from step 6 above. The page never shows the stored key, and it closes after 5 minutes. A Wi-Fi drop never reopens it.
+3. Within 30 s the LCD shows the room name from the server, the heat index and "Wi-Fi OK". The device trusts only the Google Trust Services and ISRG roots (`firmware/src/root_ca.h`) and refuses plain HTTP. Supabase has dropped the old CBC TLS 1.2 ciphers; the ESP32 uses AES-GCM, so this is fine.
+4. Mount it about 1.5 m high beside the board, out of sun and airflow, with the sensor outside and below the box. Stick the QR sticker on the front.
+5. **Room range**: walk from the farthest corner to the hallway and the next room with a phone, then set the weakest signal that still counts as "in this room":
+   ```sql
+   update devices set signal_limit = -78 where room_id = (select id from rooms where name = 'Room 204');
+   ```
+6. **Board replacement**: `select app_private.rotate_device_key('Room 204');`, then enter the new key on the new board. Sticker and pairings stay valid. **Lost device**: `select app_private.set_device_disabled('Room 204', true);`. **Leaked QR**: `select app_private.rotate_pairing_code('Room 204');` and print a new sticker.
+
+## 6. Pilot checklist (real hardware, from the plan's targets)
+
+- [ ] 24 h run per device, no restart loop. 30 paired readings vs a calibrated thermo-hygrometer: ≤ 0.5 °C, ≤ 3 points RH.
+- [ ] LCD read correctly by ≥ 90 % of students in the front, middle and back rows.
+- [ ] Two phone brands detect the device with the app closed and the screen off (Phone setup → Allow…; if not, set battery to Unrestricted or turn on "Keep a Watching rooms notification").
+- [ ] QR pairing: ≥ 19/20 within 10 s in bright and dim light; an invalid code is refused.
+- [ ] Walking between paired rooms (30 walks, phone in pocket/bag): correct room within 1 min in ≥ 27.
+- [ ] Right teacher: only the teacher in the room is notified in ≥ 18/20; unpaired phone gets nothing.
+- [ ] Alert speed ≤ 90 s in ≥ 19/20 (lower the room's limit or gently warm the sensor; never heat an occupied room).
+- [ ] Just above, at and just below the limit; sensor unplugged (LCD shows Sensor problem); Wi-Fi cut 1 h (LCD and Bluetooth alerts continue; no readings lost; admin notified on reconnection only if still open).
+- [ ] Admin off campus on mobile data receives alerts within 90 s, naming the right room, in ≥ 19/20.
+- [ ] Dashboard matches each LCD within one update; an unplugged device shows Offline after 5 min.
+- [ ] Pending, rejected and turned-off accounts cannot pair, view or cancel; a teacher cannot approve.
+- [ ] Cancel class only at ≥ 42 °C in the room you are in; LCD shows CLASS CANCELLED within about 30 s; Resume clears it.
+- [ ] ≥ 95 % of expected readings received over the two-week pilot.
+
+## 7. Background Bluetooth (the native part)
+
+`app/modules/room-watch` (Kotlin, Expo Modules API):
+
+- Starts a **PendingIntent BLE scan** filtered on the SilidSense broadcast (manufacturer id 0xFFFF, prefix `SS`, v1). Android delivers matches to `ScanResultReceiver` even while the app is closed (Android 8+). `BootReceiver` restarts it after a reboot or an update.
+- `RoomTracker` and `AlertPolicy` decide the current room and what to show. They are the same rules as `app/src/lib/roomTracker.ts` and `alertPolicy.ts`, and both run the scenarios in `shared/`.
+- Optional fallback: a quiet foreground "Watching rooms" notification (`WatchService`) for phones that stop background scans.
+- Permissions: Nearby devices (Android 12+), Location (Android 8–11 need it for scanning; Android 10–11 also "Allow all the time"), Notifications (Android 13+). The phone never uploads where the teacher is.
+
+## 8. Security and privacy (RA 10173)
+
+- Devices: own random 256-bit key, stored only as SHA-256 on the server; verified HTTPS; batch, range and timestamp checks; server recomputes the heat index. Device keys sit in the ESP32's NVS: for production, turn on ESP32 flash + NVS encryption so a stolen board does not reveal its key (and disable it on the server either way).
+- Accounts: every sign-up is a pending teacher; roles and approval change only through admin RPCs; RLS on every table; no direct table writes from the app; the service key is never in the app.
+- Cancellation: confirmation naming the room, recorded with who and when; enforced server-side (paired teacher, Danger level, recent reading, monitoring hours).
+- QR holds only a random pairing code. The Bluetooth broadcast holds only room conditions and cannot cancel a class. Anyone nearby could forge a broadcast and cause a false local alert, but it cannot reach the server or the admin.
+- LCD never shows names. Teachers see only their own name; the admin sees names in the alert log. Collect no student data. Readings can be purged after a retention period (`purge_old_readings`).
+- App: `allowBackup` off; session in app storage; deep links only open rooms the account is paired with.
+
+## 9. Open items for the team
+
+- Confirm with the school: written agreement that teachers may cancel at Danger; pilot rooms; limit and monitoring hours; who is admin; teachers-only 2.4 GHz Wi-Fi.
+- Create the Supabase project, Firebase project and EAS project (they need your accounts), then do §3–§5.
+- Run the §6 checklist on real hardware and phones.
