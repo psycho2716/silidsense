@@ -1,0 +1,11 @@
+account_state (pending/rejected/off/teacher),attempt (pair/view/cancel/approve),refused (Y/N),notes
+pending,pair,,
+pending,view,,
+pending,cancel,,
+rejected,pair,,
+rejected,view,,
+rejected,cancel,,
+off,pair,,
+off,view,,
+off,cancel,,
+teacher,approve,,

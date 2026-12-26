@@ -10,7 +10,8 @@ An ESP32 in each classroom measures temperature and humidity, works out the heat
 | `supabase/` | Postgres migration (7 tables, RLS, RPCs), Edge Functions `readings` (devices) and `class-action` (teachers), pgTAP tests and Deno tests. |
 | `app/` | Expo SDK 58 + TypeScript app (Expo Router). `modules/room-watch` is the local Expo module in Kotlin for background Bluetooth room detection and the teacher's alerts. |
 | `shared/` | Test scenarios shared across languages: heat index vectors, current-room selection and phone alert rules. TypeScript (Jest) and Kotlin (JUnit) both run them. |
-| `tools/sticker/` | Prints a room's pairing QR sticker (SVG). |
+| `tools/sticker/` | Prints pairing QR stickers: one room (`make-sticker.mjs`, SVG) or an A4 sheet for all rooms (`make-sheet.mjs rooms.csv`). |
+| `docs/` | Installation guide, room-range calibration, teacher and admin guides, and `docs/pilot/` (test checklist with blank results tables, CSV data sheets, evaluation survey). |
 
 ---
 
