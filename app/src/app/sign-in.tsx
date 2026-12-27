@@ -5,6 +5,7 @@ import { Text } from 'react-native';
 import { colors } from '@/components/theme';
 import { Button, Card, ErrorText, Field, Muted, Screen, Title } from '@/components/ui';
 import { signIn } from '@/lib/api';
+import { versionLabel } from '@/lib/version';
 
 export default function SignIn() {
   const [email, setEmail] = useState('');
@@ -40,6 +41,7 @@ export default function SignIn() {
       <Link href="/register" style={{ color: colors.primary, fontWeight: '700', textAlign: 'center', padding: 8 }}>
         <Text>New teacher? Request an account</Text>
       </Link>
+      <Muted style={{ textAlign: 'center', fontSize: 12 }}>{versionLabel()}</Muted>
     </Screen>
   );
 }

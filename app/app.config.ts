@@ -19,7 +19,8 @@ const config: ExpoConfig = {
   slug: 'silidsense',
   owner: easOwner,
   scheme: 'silidsense',
-  version: '1.0.0',
+  // Bump on EVERY change (also over-the-air updates): see CHANGELOG.md and CLAUDE.md.
+  version: '1.0.1',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
@@ -28,7 +29,6 @@ const config: ExpoConfig = {
   platforms: process.env.SILIDSENSE_WEB_PREVIEW ? ['android', 'web'] : ['android'],
   android: {
     package: process.env.ANDROID_PACKAGE ?? 'com.silidsense.app',
-    versionCode: 1,
     adaptiveIcon: {
       backgroundColor: '#C2410C',
       foregroundImage: './assets/android-icon-foreground.png',
@@ -55,9 +55,11 @@ const config: ExpoConfig = {
     ['expo-notifications', { color: '#DC2626', defaultChannel: 'heat-alerts' }],
     ['expo-build-properties', { android: { minSdkVersion: 26 } }], // Android 8+
   ],
-  // EAS Update (OTA): values from `eas update:configure`. appVersion policy: an update
-  // reaches builds with the same `version`; bump `version` when native code changes.
-  runtimeVersion: { policy: 'appVersion' },
+  // EAS Update (OTA): an update reaches builds with the same runtimeVersion. Kept apart from
+  // `version` so bumping the version for a JS-only change does not cut phones off from updates.
+  // Change it ONLY with native changes (new native library, icon, splash, permissions, SDK),
+  // which need a new APK anyway. "1.0.0" is what the appVersion policy gave the first OTA APK.
+  runtimeVersion: '1.0.0',
   updates: { url: `https://u.expo.dev/${easProjectId}` },
   experiments: { typedRoutes: true },
   extra: {

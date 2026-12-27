@@ -10,6 +10,7 @@ import { useRooms } from '@/hooks/useRooms';
 import { filterRooms, sortRooms, summary, type RoomState } from '@/lib/dashboard';
 import { LEVELS } from '@/lib/heatIndex';
 import { signOut } from '@/lib/api';
+import { versionLabel } from '@/lib/version';
 
 const STATE_LABEL: Record<RoomState, string> = {
   normal: 'Normal', caution: 'Caution', extremeCaution: 'Extreme caution', danger: 'Danger',
@@ -79,6 +80,7 @@ export default function Dashboard() {
       {list.map((r) => (
         <RoomCard key={r.room_id} room={r} now={now} onPress={() => router.push({ pathname: '/room/[id]', params: { id: r.room_id } })} />
       ))}
+      <Muted style={{ textAlign: 'center', fontSize: 12 }}>{versionLabel()}</Muted>
       <Button title="Sign out" kind="secondary" onPress={signOut} />
     </ScrollView>
   );

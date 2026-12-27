@@ -6,6 +6,7 @@ import { Button, Card, ErrorText, Muted, Row, Screen, Title } from '@/components
 import { askNotificationPermission } from '@/hooks/usePush';
 import { requestWatchPermissions } from '@/hooks/useRoomWatch';
 import { signOut } from '@/lib/api';
+import { versionLabel } from '@/lib/version';
 import { useSession } from '@/lib/session';
 import { useTeacher } from '@/lib/teacherContext';
 import RoomWatch from '../../../modules/room-watch';
@@ -54,6 +55,7 @@ export default function Setup() {
       </Card>
 
       <Card>
+        <Muted>{versionLabel()}</Muted>
         <Muted>Signed in as {profile?.full_name}{profile?.employee_no ? ` (${profile.employee_no})` : ''}</Muted>
         <Button title="Sign out" kind="secondary" onPress={async () => { RoomWatch?.reset(); await signOut(); }} />
       </Card>
