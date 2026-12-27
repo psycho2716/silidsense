@@ -32,6 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: { persist-credentials: false }
+      # The shared public testers toolkit, at the same pin as Barkode's workflow. Do not fork or copy it.
       - uses: actions/checkout@v5
         with:
           repository: pierridotite/mobile-agent-testers
