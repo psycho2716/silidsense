@@ -25,7 +25,7 @@ export default function SignIn() {
   };
 
   return (
-    <Screen>
+    <Screen topInset>
       <Title>Classroom heat alerts</Title>
       <Muted>For the school’s teachers and admin. Students see the conditions on the classroom screen.</Muted>
       <Card>

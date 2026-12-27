@@ -20,7 +20,7 @@ function RootNav() {
     <Stack screenOptions={{ headerStyle: { backgroundColor: colors.bg }, headerTintColor: colors.ink, contentStyle: { backgroundColor: colors.bg } }}>
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Protected guard={!session}>
-        <Stack.Screen name="sign-in" options={{ title: 'SilidSense' }} />
+        <Stack.Screen name="sign-in" options={{ headerShown: false }} />
         <Stack.Screen name="register" options={{ title: 'Request an account' }} />
       </Stack.Protected>
       <Stack.Protected guard={!!session && !approved}>

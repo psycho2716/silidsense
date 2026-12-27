@@ -5,10 +5,11 @@ import type { ReactNode } from 'react';
 import { levelFor } from '@/lib/heatIndex';
 import { colors, radius, space } from './theme';
 
-export function Screen({ children, scroll = true, padded = true }: { children: ReactNode; scroll?: boolean; padded?: boolean }) {
+// topInset: for a screen without a header, keep its content below the status bar.
+export function Screen({ children, scroll = true, padded = true, topInset = false }: { children: ReactNode; scroll?: boolean; padded?: boolean; topInset?: boolean }) {
   const inner = <View style={[padded && { padding: space(4) }, { gap: space(4) }]}>{children}</View>;
   return (
-    <SafeAreaView style={s.screen} edges={['left', 'right', 'bottom']}>
+    <SafeAreaView style={s.screen} edges={topInset ? ['top', 'left', 'right', 'bottom'] : ['left', 'right', 'bottom']}>
       {scroll ? <ScrollView keyboardShouldPersistTaps="handled">{inner}</ScrollView> : inner}
     </SafeAreaView>
   );
