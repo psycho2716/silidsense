@@ -4,7 +4,7 @@ Every change to the app gets a new `version` in `app/app.config.ts` and an entry
 "OTA" = delivered as an over-the-air update to installed APKs; "APK" = needs a new build.
 The runtime version (OTA compatibility) changes only with native changes; see CLAUDE.md.
 
-## 1.0.1 (2026-12-27, OTA, runtime 1.0.0)
+## 1.0.1 (2026-12-27, OTA update 01a2b64c and APK build 2, runtime 1.0.0)
 - Fix: Sign out no longer leaves a blank screen (teacher and admin). Found by the Android emulator test.
 - The version and the running update are shown on sign-in, Phone setup (teacher) and All rooms (admin).
 
