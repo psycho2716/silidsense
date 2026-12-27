@@ -94,7 +94,7 @@ To redeploy after a change (CLI 3.x):
    `supabase/config.jsonc` sets `verify_jwt = false` for both: devices authenticate with their own key, and `class-action` checks the teacher's session itself.
 2. **New project from scratch**: create it in Singapore on the free plan, then do step 1 with its ref and the settings below.
 3. **Auth settings** (Authentication → Sign In / Providers, and → Policies): email provider on, **Confirm email on**, minimum password length 8 with upper/lower case and digits, anonymous sign-ins off. Set the Site URL to anything you control; the app does not need email links beyond confirmation.
-4. **Email (custom SMTP, required before teachers sign up).** Supabase's built-in sender delivers only to members of the Supabase organization, about 2 emails an hour, so teachers' confirmation and password-reset emails need your own SMTP provider (Authentication → Emails → SMTP Settings). Then, and only then (the free plan refuses template changes on the built-in sender), send the branded emails:
+4. **Email (custom SMTP, required before teachers sign up).** *Done 2026-12-27: SMTP is set (smtp.gmail.com) and the branded templates and 6-digit codes are live.* Supabase's built-in sender delivers only to members of the Supabase organization, about 2 emails an hour, so teachers' confirmation and password-reset emails need your own SMTP provider (Authentication → Emails → SMTP Settings). Then, and only then (the free plan refuses template changes on the built-in sender), send the branded emails:
    ```bash
    SUPABASE_ACCESS_TOKEN=sbp_... supabase/scripts/push_email_templates.sh
    ```
