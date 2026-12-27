@@ -72,7 +72,7 @@ export default function Accounts() {
         renderItem={({ item: p }) => (
           <Card>
             <Text style={{ fontSize: 17, fontWeight: '700', color: colors.ink }}>{p.full_name}</Text>
-            <Muted>Employee no. {p.employee_no} · requested {formatDateTimeManila(p.created_at)}</Muted>
+            <Muted>{p.employee_no ? `Employee no. ${p.employee_no} · ` : ''}requested {formatDateTimeManila(p.created_at)}</Muted>
             {p.status === 'pending' ? (
               <Row>
                 <View style={{ flex: 1 }}><Button title="Approve" onPress={() => act(p, 'approved')} busy={busy === p.id + 'approved'} /></View>

@@ -94,13 +94,16 @@ To redeploy after a change (CLI 3.x):
    `supabase/config.jsonc` sets `verify_jwt = false` for both: devices authenticate with their own key, and `class-action` checks the teacher's session itself.
 2. **New project from scratch**: create it in Singapore on the free plan, then do step 1 with its ref and the settings below.
 3. **Auth settings** (Authentication → Sign In / Providers, and → Policies): email provider on, **Confirm email on**, minimum password length 8 with upper/lower case and digits, anonymous sign-ins off. Set the Site URL to anything you control; the app does not need email links beyond confirmation.
-4. **Optional secret**: if you turn on "enhanced security for push notifications" in Expo, add `EXPO_ACCESS_TOKEN` as an Edge Function secret.
-5. **First admin** (the project team, in the SQL editor): the admin registers in the app like a teacher, confirms their email, then:
+4. **Email (custom SMTP, required before teachers sign up).** Supabase's built-in sender delivers only to members of the Supabase organization, about 2 emails an hour, so teachers' confirmation and password-reset emails need your own SMTP provider (Authentication → Emails → SMTP Settings). Once it is set, and only then (the free plan refuses template changes on the built-in sender):
+   - Authentication → Emails → **Reset password**: subject `Your SilidSense password reset code`, body from `supabase/templates/recovery.html` (it shows `{{ .Token }}`, the code the app's *Forgot password?* screen asks for).
+   - Authentication → Providers → Email: **Email OTP length 6** (it is 8 now; the app accepts 6 to 8 digits).
+5. **Optional secret**: if you turn on "enhanced security for push notifications" in Expo, add `EXPO_ACCESS_TOKEN` as an Edge Function secret.
+6. **First admin** (the project team, in the SQL editor): the admin registers in the app like a teacher, confirms their email, then:
    ```sql
    select app_private.promote_to_admin('admin@school.edu.ph');
    ```
    A second admin can be promoted the same way. An admin who also teaches uses a separate teacher account.
-6. **Rooms and devices**, one per room:
+7. **Rooms and devices**, one per room:
    ```sql
    select * from app_private.create_room_with_device('Room 204', 'Main building');
    -- returns room_id, device_key (shown ONCE), pairing_code, bluetooth_id
@@ -109,7 +112,7 @@ To redeploy after a change (CLI 3.x):
    ```bash
    cd tools/sticker && npm install && node make-sticker.mjs "Room 204" <pairing_code>
    ```
-7. **Housekeeping**: the free plan pauses a project after a week without activity; check it before the defense. Readings grow by about 86,400 per room per month; to keep a year: `select app_private.purge_old_readings(365);` (or schedule it with pg_cron).
+8. **Housekeeping**: the free plan pauses a project after a week without activity; check it before the defense. Readings grow by about 86,400 per room per month; to keep a year: `select app_private.purge_old_readings(365);` (or schedule it with pg_cron).
 
 ## 4. Building the Android app (Expo / EAS)
 

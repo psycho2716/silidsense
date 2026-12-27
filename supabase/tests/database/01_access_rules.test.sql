@@ -23,9 +23,15 @@ select is((select role::text || '/' || status::text from profiles
            where auth_user_id = '00000000-0000-0000-0000-0000000000c1'),
   'teacher/pending', 'role/status in sign-up metadata are ignored: nobody self-registers as admin');
 
-select throws_ok($$insert into auth.users (id, email, aud, role, raw_user_meta_data)
+select lives_ok($$insert into auth.users (id, email, aud, role, raw_user_meta_data)
   values ('00000000-0000-0000-0000-0000000000d1', 'x@school.test', 'authenticated', 'authenticated', '{"full_name":"No Number"}')$$,
-  '22023', null, 'sign-up without an employee number is refused');
+  'sign-up without an employee number is accepted');
+select is((select employee_no from profiles where auth_user_id = '00000000-0000-0000-0000-0000000000d1'),
+  null, 'a missing employee number is stored as empty');
+delete from auth.users where id = '00000000-0000-0000-0000-0000000000d1';
+select throws_ok($$insert into auth.users (id, email, aud, role, raw_user_meta_data)
+  values ('00000000-0000-0000-0000-0000000000d2', 'y@school.test', 'authenticated', 'authenticated', '{"employee_no":"X-1"}')$$,
+  '22023', null, 'sign-up without a full name is refused');
 
 select app_private.promote_to_admin('admin@school.test');
 update profiles set status = 'approved' where employee_no in ('T-1', 'T-2', 'O-1');

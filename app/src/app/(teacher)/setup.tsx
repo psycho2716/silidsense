@@ -54,7 +54,7 @@ export default function Setup() {
       </Card>
 
       <Card>
-        <Muted>Signed in as {profile?.full_name} ({profile?.employee_no})</Muted>
+        <Muted>Signed in as {profile?.full_name}{profile?.employee_no ? ` (${profile.employee_no})` : ''}</Muted>
         <Button title="Sign out" kind="secondary" onPress={async () => { RoomWatch?.reset(); await signOut(); }} />
       </Card>
     </Screen>

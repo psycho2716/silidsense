@@ -10,7 +10,7 @@ The admin approves teacher accounts, receives the alerts of every room, and watc
 
 ## Approving accounts
 
-Open **Accounts → Requests**. Compare each name and employee number with the school's teacher list:
+Open **Accounts → Requests**. Compare each name with the school's teacher list:
 
 - **Approve**: the teacher can pair rooms.
 - **Reject**: for people who are not on the list.
@@ -30,4 +30,4 @@ Open **Accounts → Requests**. Compare each name and employee number with the s
 
 ## Privacy (RA 10173)
 
-Teachers' names, employee numbers and responses are personal information. Use them only to run this system. The classroom screen never shows names.
+Teachers' names, emails and responses are personal information. Use them only to run this system. The classroom screen never shows names.

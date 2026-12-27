@@ -10,7 +10,7 @@ export interface Profile {
   id: string;
   auth_user_id: string;
   full_name: string;
-  employee_no: string;
+  employee_no: string | null;
   role: Role;
   status: AccountStatus;
   reviewed_at: string | null;
@@ -58,11 +58,11 @@ function fail(error: { message?: string; code?: string } | null, fallback: strin
 }
 
 // ------------------------------------------------------------------ auth
-export async function signUp(p: { email: string; password: string; fullName: string; employeeNo: string }) {
+export async function signUp(p: { email: string; password: string; fullName: string }) {
   const { error } = await supabase.auth.signUp({
     email: p.email.trim(),
     password: p.password,
-    options: { data: { full_name: p.fullName.trim(), employee_no: p.employeeNo.trim() } },
+    options: { data: { full_name: p.fullName.trim() } },
   });
   if (error) {
     if (/already registered/i.test(error.message)) throw new AppError('An account with this email already exists.');
@@ -82,6 +82,32 @@ export async function signIn(email: string, password: string) {
 
 export async function signOut() {
   await supabase.auth.signOut();
+}
+
+/** Emails a 6-digit reset code. Says nothing about whether the account exists. */
+export async function requestPasswordReset(email: string) {
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
+  if (error) {
+    if (/rate limit|too many|security purposes/i.test(error.message)) {
+      throw new AppError('Too many reset requests. Wait a few minutes, then try again.');
+    }
+    fail(error, 'Could not send the reset email.');
+  }
+}
+
+/** Checks the emailed code, then sets the new password. The user is signed in afterwards. */
+export async function resetPassword(email: string, code: string, newPassword: string) {
+  const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code, type: 'recovery' });
+  if (error) {
+    if (/expired|invalid|otp/i.test(error.message)) throw new AppError('That code is wrong or has expired. Ask for a new one.');
+    fail(error, 'Could not check the code.');
+  }
+  const { error: upd } = await supabase.auth.updateUser({ password: newPassword });
+  if (upd) {
+    if (/same/i.test(upd.message)) throw new AppError('Choose a password different from your old one.');
+    if (/weak|password/i.test(upd.message)) throw new AppError('Use 8+ characters with upper and lower case and a number.');
+    fail(upd, 'Could not save the new password.');
+  }
 }
 
 export async function myProfile(): Promise<Profile | null> {

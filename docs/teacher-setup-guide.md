@@ -13,7 +13,7 @@ SilidSense alerts you when the classroom you are in gets too hot, and lets you c
 ## 2. Request your account
 
 1. Open SilidSense and tap **New teacher? Request an account**.
-2. Enter your full name and employee number as they appear on the school's list, your email, and a password (at least 8 characters, with upper and lower case letters and a number).
+2. Enter your full name as it appears on the school's list, your email, and a password (at least 8 characters, with upper and lower case letters and a number).
 3. If you receive an email, open its link to confirm your address.
 4. Wait for the admin to approve you. Tap **Check again** to see the result.
 

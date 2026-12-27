@@ -34,6 +34,9 @@ export default function SignIn() {
         <ErrorText>{error}</ErrorText>
         <Button title="Sign in" onPress={submit} busy={busy} disabled={!email || !password} testID="sign-in" />
       </Card>
+      <Link href="/forgot-password" style={{ color: colors.primary, fontWeight: '700', textAlign: 'center', padding: 8 }}>
+        <Text>Forgot password?</Text>
+      </Link>
       <Link href="/register" style={{ color: colors.primary, fontWeight: '700', textAlign: 'center', padding: 8 }}>
         <Text>New teacher? Request an account</Text>
       </Link>
