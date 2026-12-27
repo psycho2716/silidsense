@@ -223,6 +223,15 @@ see(r"^Classroom heat alerts$", "sign-in", 90)
 if find(r"^SilidSense$"):
     problems.append("sign-in still shows the SilidSense header bar")
 
+# Password fields: the eye shows what was typed, and hides it again
+fill(r"^Password$", "Peek-123")
+tap(r"^Show password$")
+if not any(n.get("text") == "Peek-123" and n.get("password") != "true" for n in nodes() if n.get("class", "").endswith("EditText")):
+    problems.append("Show password did not reveal the password")
+shot("password shown")
+tap(r"^Hide password$")
+fill(r"^Password$", "")
+
 # Register: no employee number
 tap(r"^New teacher\? Request an account$")
 see(r"^Send request$", "register form")
@@ -273,6 +282,7 @@ shot("alert log")
 tab("Accounts")
 see(r"Pat Pending", "accounts: pending request")
 tab("All rooms")
-tap(r"^Sign out$", scroll=True)
+shot("all rooms, sign out in the header")
+tap(r"^Sign out$")  # header button
 see(r"^Classroom heat alerts$", "admin signed out")
 finish()

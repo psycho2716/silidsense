@@ -1,8 +1,9 @@
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { levelFor } from '@/lib/heatIndex';
+import { TabIcon } from './TabIcon';
 import { colors, radius, space } from './theme';
 
 // topInset: for a screen without a header, keep its content below the status bar.
@@ -47,12 +48,51 @@ export function Button({ title, onPress, kind = 'primary', disabled, busy, testI
   );
 }
 
-export function Field({ label, ...props }: TextInputProps & { label: string }) {
+export function Field({ label, secureTextEntry, ...props }: TextInputProps & { label: string }) {
+  // Password fields get a show/hide button (eye), so people can check what they typed.
+  const [shown, setShown] = useState(false);
+  if (!secureTextEntry) {
+    return (
+      <View style={{ gap: space(1) }}>
+        <Text style={s.label}>{label}</Text>
+        <TextInput placeholderTextColor={colors.muted} style={s.input} accessibilityLabel={label} {...props} />
+      </View>
+    );
+  }
   return (
     <View style={{ gap: space(1) }}>
       <Text style={s.label}>{label}</Text>
-      <TextInput placeholderTextColor={colors.muted} style={s.input} accessibilityLabel={label} {...props} />
+      <View style={s.passwordBox}>
+        <TextInput
+          placeholderTextColor={colors.muted}
+          style={s.passwordInput}
+          accessibilityLabel={label}
+          secureTextEntry={!shown}
+          autoCapitalize="none"
+          autoCorrect={false}
+          {...props}
+        />
+        <Pressable
+          onPress={() => setShown((v) => !v)}
+          accessibilityRole="button"
+          accessibilityLabel={shown ? 'Hide password' : 'Show password'}
+          hitSlop={4}
+          style={s.eye}
+        >
+          <TabIcon name={shown ? 'eyeOff' : 'eye'} color={colors.muted} size={22} />
+        </Pressable>
+      </View>
     </View>
+  );
+}
+
+/** Header button for signing out (used in the admin's All rooms header). */
+export function HeaderSignOut({ onPress }: { onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Sign out" hitSlop={8} style={s.headerButton}>
+      <TabIcon name="signOut" color={colors.primary} size={20} />
+      <Text style={s.headerButtonText}>Sign out</Text>
+    </Pressable>
   );
 }
 
@@ -97,6 +137,11 @@ export const s = StyleSheet.create({
   button: { minHeight: 48, borderRadius: radius, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space(4) },
   buttonText: { fontSize: 16, fontWeight: '700' },
   label: { fontSize: 14, fontWeight: '600', color: colors.ink },
+  passwordBox: { flexDirection: 'row', alignItems: 'center', minHeight: 48, borderRadius: radius, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
+  passwordInput: { flex: 1, minHeight: 48, paddingHorizontal: space(3), fontSize: 16, color: colors.ink },
+  eye: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  headerButton: { flexDirection: 'row', alignItems: 'center', gap: space(1), minHeight: 48, paddingHorizontal: space(4) },
+  headerButtonText: { color: colors.primary, fontWeight: '700', fontSize: 15 },
   input: { minHeight: 48, borderRadius: radius, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, paddingHorizontal: space(3), fontSize: 16, color: colors.ink },
   error: { color: colors.danger, fontSize: 14, fontWeight: '600' },
   badge: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: space(3), paddingVertical: space(1) },
