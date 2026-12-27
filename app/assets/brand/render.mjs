@@ -52,7 +52,7 @@ const outputs = [
   ['brand/silidsense-lockup.png', lockup(1200, 320, 224, 150, INK), [1200, 320], true],
   ['brand/email-header.png', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 120" width="600" height="120">` +
      `<rect width="600" height="120" fill="${PAPER}"/>` + lockup(600, 120, 72, 44, INK).replace(/^<svg[^>]*>|<\/svg>$/g, '') + `</svg>`,
-     [600, 120], false],
+     [1200, 240], false], // shown at 600 x 120 in emails (2x for sharp phones)
 ];
 
 const browser = await chromium.launch();

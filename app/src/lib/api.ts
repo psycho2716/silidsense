@@ -62,7 +62,8 @@ export async function signUp(p: { email: string; password: string; fullName: str
   const { error } = await supabase.auth.signUp({
     email: p.email.trim(),
     password: p.password,
-    options: { data: { full_name: p.fullName.trim() } },
+    // The confirmation link opens the app at sign-in (allowed in Auth → URL Configuration).
+    options: { data: { full_name: p.fullName.trim() }, emailRedirectTo: 'silidsense://sign-in' },
   });
   if (error) {
     if (/already registered/i.test(error.message)) throw new AppError('An account with this email already exists.');

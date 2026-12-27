@@ -94,9 +94,11 @@ To redeploy after a change (CLI 3.x):
    `supabase/config.jsonc` sets `verify_jwt = false` for both: devices authenticate with their own key, and `class-action` checks the teacher's session itself.
 2. **New project from scratch**: create it in Singapore on the free plan, then do step 1 with its ref and the settings below.
 3. **Auth settings** (Authentication → Sign In / Providers, and → Policies): email provider on, **Confirm email on**, minimum password length 8 with upper/lower case and digits, anonymous sign-ins off. Set the Site URL to anything you control; the app does not need email links beyond confirmation.
-4. **Email (custom SMTP, required before teachers sign up).** Supabase's built-in sender delivers only to members of the Supabase organization, about 2 emails an hour, so teachers' confirmation and password-reset emails need your own SMTP provider (Authentication → Emails → SMTP Settings). Once it is set, and only then (the free plan refuses template changes on the built-in sender):
-   - Authentication → Emails → **Reset password**: subject `Your SilidSense password reset code`, body from `supabase/templates/recovery.html` (it shows `{{ .Token }}`, the code the app's *Forgot password?* screen asks for).
-   - Authentication → Providers → Email: **Email OTP length 6** (it is 8 now; the app accepts 6 to 8 digits).
+4. **Email (custom SMTP, required before teachers sign up).** Supabase's built-in sender delivers only to members of the Supabase organization, about 2 emails an hour, so teachers' confirmation and password-reset emails need your own SMTP provider (Authentication → Emails → SMTP Settings). Then, and only then (the free plan refuses template changes on the built-in sender), send the branded emails:
+   ```bash
+   SUPABASE_ACCESS_TOKEN=sbp_... supabase/scripts/push_email_templates.sh
+   ```
+   It sets only the four templates in `supabase/templates/` (confirm sign-up, reset-password code, email change, password-changed notice; edit them in `make.mjs` and rerun `node supabase/templates/make.mjs`) and a 6-digit email code. Do not use `supabase config push` for this: it would also send the local URLs in `config.jsonc`. Already set on the project: Site URL `silidsense://sign-in` and redirect allow list `silidsense://**`, so the confirmation link opens the app; the email header image is served from the public Storage bucket `brand`.
 5. **Optional secret**: if you turn on "enhanced security for push notifications" in Expo, add `EXPO_ACCESS_TOKEN` as an Edge Function secret.
 6. **First admin** (the project team, in the SQL editor): the admin registers in the app like a teacher, confirms their email, then:
    ```sql
