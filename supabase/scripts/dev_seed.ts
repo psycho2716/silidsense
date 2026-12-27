@@ -13,7 +13,8 @@ async function localKeys(): Promise<{ secret: string; publishable: string }> {
   const j = JSON.parse(text.slice(text.indexOf("{")));
   return { secret: j.SECRET_KEY, publishable: j.PUBLISHABLE_KEY };
 }
-const SECRET = (await localKeys()).secret;
+// CI passes the local stack's key in SUPABASE_SECRET_KEY (still the local stack only).
+const SECRET = Deno.env.get("SUPABASE_SECRET_KEY") || (await localKeys()).secret;
 const PASSWORD = "Demo-password-1";
 
 async function sql(q: string): Promise<string> {

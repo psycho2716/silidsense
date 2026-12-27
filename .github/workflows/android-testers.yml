@@ -1,0 +1,133 @@
+# Runs the SilidSense app on an Android emulator against a throwaway LOCAL Supabase (never the
+# hosted project) and uploads a screenshot of every step. Same method as the Barkode project:
+# github.com/pierridotite/mobile-agent-testers (pinned below) takes the screenshots. Nothing here
+# calls a model or a paid service. Cloud agent sessions cannot run an emulator (no KVM); GitHub's
+# Linux runners can.
+name: Android testers
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "claude/**"]
+    paths:
+      - "app/**"
+      - "supabase/**"
+      - "shared/**"
+      - ".github/android-testers/**"
+      - ".github/workflows/android-testers.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-testers-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SUPABASE_CLI: supabase@3.8.0
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - uses: actions/checkout@v5
+        with:
+          repository: pierridotite/mobile-agent-testers
+          ref: 2feb47529e538fcc2690cb8463b2c1882935b5c7
+          path: .testers
+          persist-credentials: false
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { cache-read-only: false }
+      - uses: denoland/setup-deno@v2
+        with: { deno-version: v2.x }
+      - run: npm ci --no-audit --no-fund
+        working-directory: app
+      - run: pip install -q pillow
+
+      - name: Start a local Supabase with the demo data
+        run: |
+          npx --yes "$SUPABASE_CLI" start -x studio,imgproxy,vector,logflare,edge-runtime,postgres-meta,supavisor
+          npx --yes "$SUPABASE_CLI" status -o json > "$RUNNER_TEMP/status.json"
+          # local throwaway keys only (the same on every runner); never the hosted project's
+          export SUPABASE_SECRET_KEY=$(jq -r .SECRET_KEY "$RUNNER_TEMP/status.json")
+          deno run --allow-net --allow-run --allow-env --allow-read supabase/scripts/dev_seed.ts
+          {
+            echo "EXPO_PUBLIC_SUPABASE_URL=http://10.0.2.2:54321"
+            echo "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$(jq -r .PUBLISHABLE_KEY "$RUNNER_TEMP/status.json")"
+          } >> "$GITHUB_ENV"
+
+      # the same app sources give the same APK (the local stack's URL and key never change)
+      - name: Reuse the APK if the app has not changed
+        id: apk
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/app.apk
+          key: testers-apk-v1-${{ hashFiles('app/**', '!app/node_modules/**', 'shared/**') }}
+
+      - name: Build a release APK of this commit
+        if: steps.apk.outputs.cache-hit != 'true'
+        working-directory: app
+        run: |
+          CI=1 npx expo prebuild --platform android --no-install
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          # CI only (app.config.ts is untouched): plain HTTP to the local stack, and no OTA updates
+          sed -i 's/<application /<application android:usesCleartextTraffic="true" /' "$MANIFEST"
+          sed -i 's/\(expo.modules.updates.ENABLED" android:value="\)true/\1false/' "$MANIFEST"
+          grep -q usesCleartextTraffic "$MANIFEST"
+          grep -q 'updates.ENABLED" android:value="false"' "$MANIFEST"
+          cd android
+          build() { ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --build-cache -q; }
+          build || { echo "::warning::build failed, retrying once (downloads can fail)"; sleep 60; build; }
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/app.apk"
+          ./gradlew --stop # idle build daemons hold memory the emulator needs
+
+      - name: Keep the APK for later runs
+        if: steps.apk.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/app.apk
+          key: ${{ steps.apk.outputs.cache-primary-key }}
+
+      - name: Make room for the emulator
+        run: |
+          rm -rf app/android/app/build app/android/app/.cxx app/android/build
+          find app/node_modules -type d \( -path '*/android/build' -o -path '*/android/.cxx' \) -prune -exec rm -rf {} +
+          sudo rm -rf "$ANDROID_HOME/ndk" /usr/share/swift /usr/local/share/boost
+          df -h / | tail -1
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+
+      - name: Use the app on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          disk-size: 2048M
+          script: bash .github/android-testers/run.sh android-test-results
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-test-results
+          path: android-test-results/
+          if-no-files-found: warn
+          retention-days: 7
