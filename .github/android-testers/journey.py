@@ -207,6 +207,13 @@ def latest_code(to, seconds=45):
     return None
 
 
+def open_sign_in(name, seconds=45):
+    """Signed out lands on the welcome screen; go from there to sign-in."""
+    see(r"^Classroom heat alerts for your school$", name + " (welcome)", seconds)
+    tap(r"^Sign in$", scroll=True)
+    see(r"^Classroom heat alerts$", name)
+
+
 def finish():
     text = "\n".join(problems) or "No problems found by the script. Look at the screenshots."
     (OUT / "problems.txt").write_text(text + "\n")
@@ -219,7 +226,7 @@ adb("logcat", "-c")
 adb("shell", "monkey", "-p", APP, "-c", "android.intent.category.LAUNCHER", "1")
 
 # Sign-in: no app-name header bar
-see(r"^Classroom heat alerts$", "sign-in", 90)
+open_sign_in("sign-in", 90)
 if find(r"^SilidSense$"):
     problems.append("sign-in still shows the SilidSense header bar")
 
@@ -258,13 +265,13 @@ see(r"^Room alerts on this phone$", "phone setup")
 tap(r"^Sign out$", scroll=True)
 
 # The new password works
-see(r"^Classroom heat alerts$", "signed out")
+open_sign_in("signed out")
 sign_in("teacher@demo.test", NEW_PASSWORD, r"Other paired rooms|Not in a paired room|Current room", "teacher signs in with the new password")
 tab("Phone setup")
 tap(r"^Sign out$", scroll=True)
 
 # Admin screens
-see(r"^Classroom heat alerts$", "signed out again")
+open_sign_in("signed out again")
 sign_in("admin@demo.test", DEMO_PASSWORD, r"^All rooms$", "admin dashboard")
 wait(r"^Room 20[1-4],", 20)
 shot("admin dashboard with rooms")
@@ -274,5 +281,5 @@ tab("Accounts")
 see(r"Pat Pending", "accounts: pending request")
 tab("All rooms")
 tap(r"^Sign out$", scroll=True)
-see(r"^Classroom heat alerts$", "admin signed out")
+open_sign_in("admin signed out")
 finish()
