@@ -55,6 +55,10 @@ const config: ExpoConfig = {
     ['expo-notifications', { color: '#DC2626', defaultChannel: 'heat-alerts' }],
     ['expo-build-properties', { android: { minSdkVersion: 26 } }], // Android 8+
   ],
+  // EAS Update (OTA): values from `eas update:configure`. appVersion policy: an update
+  // reaches builds with the same `version`; bump `version` when native code changes.
+  runtimeVersion: { policy: 'appVersion' },
+  updates: { url: `https://u.expo.dev/${easProjectId}` },
   experiments: { typedRoutes: true },
   extra: {
     supabaseUrl,

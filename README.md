@@ -118,7 +118,11 @@ To redeploy after a change (CLI 3.x):
 3. **Done:** `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `app/eas.json` point at the deployed project (the publishable key is public by design). Never put the secret key there.
 4. Build an APK: `npx eas-cli build -p android --profile preview` (or `development` for a dev client). The free plan allows about 15 Android builds a month; JS-only changes do not need a new build when using the development client.
    **Local build** (no EAS quota; the first APK was built this way on 2026-12-26): `npx eas-cli build -p android --profile preview --local` with JDK 17 (`JAVA_HOME`), the Android SDK (`ANDROID_HOME`: platform `android-37.0`, build-tools 37.0.0, NDK 27.1.12297006, CMake 3.22.1). It takes about 25 minutes on 4 cores. Local builds do not load EAS *file* variables, so put `google-services.json` in `app/` for the build and delete it afterwards (do not commit it). The signing key stays on EAS, so local and cloud builds can be installed over each other.
-5. Teachers install the APK from the build link or its QR code. Register the free Android developer account for student projects before the pilot (Google's 2027 sideloading verification).
+5. **Over-the-air updates (EAS Update)** are set up: `expo-updates` is installed, `app.config.ts` has the update URL and `runtimeVersion: { policy: 'appVersion' }`, and each build profile in `eas.json` has a channel of the same name (`development`, `preview`, `production`), each pointing at a branch of the same name. `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are also EAS environment variables, because `eas update` does not read the `env` block of `eas.json`.
+   - Publish a JS-only change to the preview APKs: `cd app && npx eas-cli update --channel preview --environment preview --message "..."`. Phones get it after up to two full restarts of the app (one downloads, the next runs it).
+   - An update only reaches builds with the same app `version` (runtime). Native changes (a new native library, icon, splash, permissions, SDK upgrade) need a new build and a higher `version` in `app.config.ts`.
+   - Builds made before 2026-12-27 have no `expo-updates` and never receive updates; install a newer APK once.
+6. Teachers install the APK from the build link or its QR code. Register the free Android developer account for student projects before the pilot (Google's 2027 sideloading verification).
 
 ## 5. Installing a classroom device
 
