@@ -4,7 +4,19 @@ Every change to the app gets a new `version` in `app/app.config.ts` and an entry
 "OTA" = delivered as an over-the-air update to installed APKs; "APK" = needs a new build.
 The runtime version (OTA compatibility) changes only with native changes; see CLAUDE.md.
 
-## 1.1.1 (2026-12-28, OTA not yet published, runtime 1.0.0)
+## 1.2.0 (2026-12-28, OTA not yet published, runtime 1.0.0)
+- Admin: new **Devices** tab. Add a room and its device in the app (no SQL editor): the device key is
+  shown once (long-press to copy, or in groups of 8 to write down) with the room's QR sticker on screen
+  (screenshot to print). Tap a room to see its sticker, rename it, change its building or signal limit,
+  make a new device key (board replaced), make a new QR code (sticker leaked), or turn the device off/on.
+  Status per device: Online, Offline, Not set up yet, Sensor problem, Turned off; paired teachers.
+- Needs database migration `20261228010000_admin_devices` (admin-only functions) on the live project
+  BEFORE this update is published.
+- Guide and docs: device tasks now point to the Devices tab; only making an admin and deleting old
+  readings stay in the SQL editor.
+- New JS dependency `qrcode-generator` (pure JavaScript; no native change, so OTA is enough).
+
+## 1.1.1 (2026-12-28, not published on its own; included in 1.2.0, runtime 1.0.0)
 - Guide: the admin manages the classroom devices (adding rooms, installing, calibrating, replacing,
   disabling); device steps now say so, and note that the admin needs a Supabase login for them.
 

@@ -27,7 +27,8 @@ Everything was built and tested in a cloud container. **No real hardware or phon
 | Sensor range check 0–60 °C / 0–100 %, offline buffer of 1 h (120 readings), dedupe by timestamp, monitoring hours | C++, Deno, SQL | pass |
 | LCD content (top line, number, level bar, HEAT ALERT, CLASS CANCELLED, No Wi-Fi, Sensor problem) | C++ view-model tests | pass (drawing itself not seen on a panel) |
 | ESP32 firmware compiles (`pio run`) | PlatformIO | RAM 18.6 %, flash 69 % |
-| Accounts and RLS: pending/rejected/off see nothing and can do nothing; no self-registration as admin; teachers limited to paired rooms; admin reads all but cannot change settings, acknowledge or cancel; key hashes and pairing codes never readable | pgTAP (123 tests, local Supabase) | pass |
+| Accounts and RLS: pending/rejected/off see nothing and can do nothing; no self-registration as admin; teachers limited to paired rooms; admin reads all but cannot change settings, acknowledge or cancel; key hashes never readable; pairing codes readable only by the admin (for the QR sticker) | pgTAP (155 tests in all, local Supabase) | pass |
+| Device management in the app (Devices tab): only an approved admin can add a room, rename it, set its signal limit, make a new key or QR code and turn a device off; duplicate names and bad values refused with clear messages; a new key replaces the old hash and turns the device back on; the old QR code stops pairing | pgTAP (27 tests) + Jest + web preview | pass |
 | Readings function: device key hashed, wrong/disabled key refused, value checks, idempotent per timestamp, returns limit + class status, mirrors alerts, admin push once per alert, none outside monitoring hours, none for an alert that opened and closed while offline | Deno unit tests + end-to-end against the local stack with a mock Expo push server | pass |
 | Class cancellation only by a paired teacher, only while the latest reading (≤ 5 min old) is ≥ 42 °C, in monitoring hours; clears on Resume or at the end of monitoring hours; admin is pushed | pgTAP + end-to-end | pass |
 | Current-room selection (strongest passing signal for 30 s, leave after 2 min) and phone alert rules (one alert, 30-min reminders until acknowledged, back-to-normal once, quiet hours) | Jest (45 tests) **and** Kotlin JUnit on the same `shared/*.json` scenarios, including the state round-trip the background receiver uses | pass |
@@ -105,15 +106,7 @@ To redeploy after a change (CLI 3.x):
    select app_private.promote_to_admin('admin@school.edu.ph');
    ```
    A second admin can be promoted the same way. An admin who also teaches uses a separate teacher account.
-7. **Rooms and devices**, one per room:
-   ```sql
-   select * from app_private.create_room_with_device('Room 204', 'Main building');
-   -- returns room_id, device_key (shown ONCE), pairing_code, bluetooth_id
-   ```
-   Keep the `device_key` only until it has been entered on the device. Print the sticker:
-   ```bash
-   cd tools/sticker && npm install && node make-sticker.mjs "Room 204" <pairing_code>
-   ```
+7. **Rooms and devices**, one per room: the admin does this in the app, **Devices → Add a room and its device** (since 1.2.0). It shows the device key once and the room's QR sticker. The same is possible in the SQL editor with `select * from app_private.create_room_with_device('Room 204', 'Main building');`. Stickers for many rooms on one A4 sheet: `cd tools/sticker && npm install && node make-sheet.mjs rooms.csv`.
 8. **Housekeeping**: the free plan pauses a project after a week without activity; check it before the defense. Readings grow by about 86,400 per room per month; to keep a year: `select app_private.purge_old_readings(365);` (or schedule it with pg_cron).
 
 ## 4. Building the Android app (Expo / EAS)
@@ -137,11 +130,8 @@ Parts and wiring as in the plan: SHT41 to 3.3 V/GND, SDA 21, SCL 22; ILI9341 SCK
 2. On first start (or when the BOOT button is held while powering up) the LCD shows **Setup mode**, a hotspot name and a **one-time password**. Join it from a phone, open `192.168.4.1`, choose the teachers' 2.4 GHz Wi-Fi, and enter the device key from step 6 above. The page never shows the stored key, and it closes after 5 minutes. A Wi-Fi drop never reopens it.
 3. Within 30 s the LCD shows the room name from the server, the heat index and "Wi-Fi OK". The device trusts only the Google Trust Services and ISRG roots (`firmware/src/root_ca.h`) and refuses plain HTTP. Supabase has dropped the old CBC TLS 1.2 ciphers; the ESP32 uses AES-GCM, so this is fine. If the school network blocks NTP, the device takes its clock from the server's reply (this Arduino core does not check certificate dates, so the first verified call works without the time).
 4. Mount it about 1.5 m high beside the board, out of sun and airflow, with the sensor outside and below the box. Stick the QR sticker on the front.
-5. **Room range**: walk from the farthest corner to the hallway and the next room with a phone, then set the weakest signal that still counts as "in this room":
-   ```sql
-   update devices set signal_limit = -78 where room_id = (select id from rooms where name = 'Room 204');
-   ```
-6. **Board replacement**: `select app_private.rotate_device_key('Room 204');`, then enter the new key on the new board. Sticker and pairings stay valid. **Lost device**: `select app_private.set_device_disabled('Room 204', true);`. **Leaked QR**: `select app_private.rotate_pairing_code('Room 204');` and print a new sticker.
+5. **Room range**: walk from the farthest corner to the hallway and the next room with a phone, then set the weakest signal that still counts as "in this room" in **Devices → the room → Signal limit** (see `docs/room-range-calibration.md`).
+6. **Board replacement**: Devices → the room → *Make a new device key*, then enter it on the new board. Sticker and pairings stay valid. **Lost device**: *Turn the device off*. **Leaked QR**: *Make a new QR code* and print the new sticker. (The `app_private.rotate_device_key`, `set_device_disabled` and `rotate_pairing_code` SQL functions still work from the SQL editor.)
 
 ## 6. Pilot checklist (real hardware, from the plan's targets)
 

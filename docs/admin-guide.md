@@ -2,7 +2,7 @@
 
 The admin approves teacher accounts, receives the alerts of every room, watches all rooms on a live dashboard, and **manages the classroom devices**: registering rooms and their devices, installing and calibrating them, and replacing or disabling them. The admin **cannot** cancel classes, acknowledge a teacher's alert or change room settings. An admin who also teaches uses a separate teacher account.
 
-The same guide, with the SQL commands for rooms and devices, is in the app's **Guide** tab.
+The same guide is in the app's **Guide** tab. Devices are managed in the app's **Devices** tab.
 
 ## Getting started
 
@@ -12,11 +12,15 @@ The same guide, with the SQL commands for rooms and devices, is in the app's **G
 
 ## Managing the devices
 
-Device work is done in the Supabase SQL editor of the SilidSense project; you need your own Supabase login (ask whoever set up the project to invite you).
+All device work is in the app's **Devices** tab. It lists every room with its device status (Online, Offline, Not set up yet, Sensor problem, Turned off), signal limit and number of paired teachers.
 
-- Register a room and its device, then print its QR sticker: see `installation-guide.md`.
-- Set each room's Bluetooth range: see `room-range-calibration.md`.
-- Replace a broken board, disable a lost device, or replace a leaked QR code: see the app's Guide tab → Maintenance.
+- **Add a room and its device**: enter the room name (as shown on the LCD, up to 24 characters) and building. The app shows the 64-character **device key once** (enter it on the device: see `installation-guide.md`) and the room's **QR sticker** (screenshot and print it).
+- **Tap a room** to see its sticker again, rename it, change its building or **signal limit** (see `room-range-calibration.md`), or fix a problem:
+  - *Make a new device key*: board replaced or key lost. The sticker and pairings stay; a turned-off device is turned back on.
+  - *Make a new QR code*: sticker leaked or damaged. Teachers already paired keep the room.
+  - *Turn the device off / on*: device lost or stolen. Its readings and new pairings are refused while it is off.
+
+Only an approved admin can do these; the database checks it on every call. Two rare tasks stay in the Supabase SQL editor: making another admin and deleting old readings (Guide → Maintenance).
 
 ## Approving accounts
 

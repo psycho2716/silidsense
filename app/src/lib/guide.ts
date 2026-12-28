@@ -35,7 +35,7 @@ export const GUIDE: GuideSection[] = [
       { kind: 'p', text: 'Each classroom has a device (ESP32 with an SHT41 sensor and an LCD). Every 30 seconds it measures temperature and humidity, works out the heat index, shows it on the LCD and broadcasts it by Bluetooth. Over the teachers’ Wi-Fi it also sends each reading to the server, which updates this dashboard.' },
       { kind: 'bullets', items: [
         'Teachers pair with rooms once by scanning the QR sticker on the device. The paired teacher who is IN the room gets the heat alert on their phone by Bluetooth, even with the app closed and without internet.',
-        'The admin (you) gets a push alert for every room, wherever you are, sees all rooms live on All rooms, approves teacher accounts, and manages the classroom devices: adding rooms, installing and calibrating devices, replacing or disabling them.',
+        'The admin (you) gets a push alert for every room, wherever you are, sees all rooms live on All rooms, approves teacher accounts, and manages the classroom devices in the Devices tab: adding rooms, installing and calibrating devices, replacing or turning them off.',
         'Students only read the LCD; they have no account.',
         'Only a paired teacher in the room can cancel their current class, and only at the Danger level (42 °C and above). The admin cannot cancel classes, acknowledge a teacher’s alert or change room settings.',
       ] },
@@ -73,12 +73,13 @@ export const GUIDE: GuideSection[] = [
   {
     id: 'admin-daily',
     title: 'Your daily tasks',
-    summary: 'All rooms, push alerts and the alert log.',
+    summary: 'All rooms, push alerts, the alert log and Devices.',
     blocks: [
       { kind: 'bullets', items: [
         'All rooms: every room, hottest first, with filters by level and building. Tap a room for its history (today, 7 days, 30 days, with the limit marked) and recent alerts.',
         'Push alerts: heat alert, class cancelled and back to normal, for every room, during monitoring hours. Keep notifications allowed for SilidSense on this phone.',
         'Alert log: every alert with its highest heat index, the teacher’s response, the action noted and any cancelled class.',
+        'Devices: every classroom device, online or not, with its QR sticker, signal limit and paired teachers. Check it for rooms “Offline” or “Not set up yet”.',
         'The version line on All rooms (“Version x.y.z · update …”) shows which app update this phone runs.',
       ] },
     ],
@@ -100,19 +101,18 @@ export const GUIDE: GuideSection[] = [
   {
     id: 'add-room',
     title: 'Adding a room and its device',
-    summary: 'Register the room, get its device key and print the QR sticker.',
+    summary: 'Devices tab: register the room, get its device key and its QR sticker.',
     blocks: [
-      { kind: 'p', text: 'You (the admin) do this in the Supabase SQL editor, once per room. You need your own login to the SilidSense Supabase project; ask whoever set it up to invite you.' },
-      sqlEditor,
-      { kind: 'code', label: 'Register a room (change the name and building)', code: "select * from app_private.create_room_with_device('Room 204', 'Main building');" },
-      { kind: 'bullets', items: [
-        'device_key (64 characters): shown only once. Write it on a slip of paper, enter it on the device’s setup page, then destroy the slip.',
-        'pairing_code (12 characters): goes on the room’s QR sticker.',
-        'bluetooth_id: the device learns it from the server by itself.',
+      { kind: 'steps', items: [
+        'Open the Devices tab and tap “Add a room and its device”.',
+        'Enter the room name as it should show on the device (up to 24 characters) and the building. Leave the signal limit at −75 until you calibrate the room. Tap “Add room”.',
+        'The device key (64 characters) is shown only this once. Enter it on the device’s setup page (see Installing a classroom device). Easiest: on this phone, long-press the key, copy it, join the device’s hotspot and paste it. Or write it down in its groups of 8 and destroy the paper afterwards.',
+        'The room’s QR sticker is shown below the key. Take a screenshot and print it, then stick it on the front of the device.',
+        'Within about 30 seconds of setup the room shows “Online” in Devices and appears on All rooms.',
       ] },
-      { kind: 'p', text: 'Print the sticker on a computer with the project files:' },
-      { kind: 'code', label: 'One sticker', code: 'node tools/sticker/make-sticker.mjs "Room 204" <pairing_code>' },
-      { kind: 'code', label: 'A4 sheet for many rooms (rooms.csv lines: Room name,CODE)', code: 'node tools/sticker/make-sheet.mjs rooms.csv' },
+      { kind: 'p', text: 'Tap a room in Devices any time to see its sticker again, rename it, change its signal limit, make a new key or QR code, or turn the device off.' },
+      { kind: 'p', text: 'Printing many stickers at once on an A4 sheet: on a computer with the project files (the codes are on each room’s page in Devices):' },
+      { kind: 'code', label: 'A4 sheet (rooms.csv lines: Room name,CODE)', code: 'node tools/sticker/make-sheet.mjs rooms.csv' },
       { kind: 'note', text: 'The QR sticker holds only the random pairing code, never the device key or the Wi-Fi password. Scanning it does nothing without an approved teacher account.' },
     ],
   },
@@ -149,9 +149,8 @@ export const GUIDE: GuideSection[] = [
       { kind: 'steps', items: [
         'With a paired test phone (or a BLE scanner app), note the signal strength at the farthest corner, the doorway inside, the hallway, and the next room.',
         'Choose a limit between the weakest in-room reading and the strongest outside reading.',
-        'Save it in the SQL editor (below), then walk in and out: “You are here” should appear within about 1 minute and go within about 2 minutes after leaving.',
+        'Save it: Devices → the room → Signal limit → Save. Then walk in and out: “You are here” should appear within about 1 minute and go within about 2 minutes after leaving.',
       ] },
-      { kind: 'code', label: 'Set the signal limit of a room', code: "update devices set signal_limit = -78\nwhere room_id = (select id from rooms where name = 'Room 204');" },
       { kind: 'link', label: 'Calibration procedure and results table', url: doc('docs/room-range-calibration.md') },
     ],
   },
@@ -173,12 +172,16 @@ export const GUIDE: GuideSection[] = [
   {
     id: 'maintenance',
     title: 'Maintenance',
-    summary: 'Your device upkeep: broken or lost devices, leaked QR codes, a second admin, old data.',
+    summary: 'Broken or lost devices, leaked QR codes, a second admin, old data.',
     blocks: [
+      { kind: 'table', head: ['Problem', 'In Devices → the room'], rows: [
+        ['Board replaced, or the key was lost', '“Make a new device key”, then enter it on the device. The sticker and teachers’ pairings stay; a turned-off device is turned back on.'],
+        ['Device lost or stolen', '“Turn the device off”: its readings and new pairings are refused. “Turn the device on” when it is back.'],
+        ['QR sticker leaked or damaged', '“Make a new QR code”, print the new sticker. Teachers already paired keep the room.'],
+        ['Room renamed or moved', 'Change the name or building and tap Save. The device shows the new name within a minute.'],
+      ] },
+      { kind: 'p', text: 'Two rare tasks stay in the Supabase SQL editor (you need your own login to the SilidSense Supabase project; ask whoever set it up to invite you):' },
       sqlEditor,
-      { kind: 'code', label: 'Board replaced: new key for the same room (sticker and pairings stay valid)', code: "select app_private.rotate_device_key('Room 204');" },
-      { kind: 'code', label: 'Device lost or stolen: refuse its readings (true) or allow again (false)', code: "select app_private.set_device_disabled('Room 204', true);" },
-      { kind: 'code', label: 'QR sticker leaked: new pairing code, print a new sticker (pairings stay)', code: "select app_private.rotate_pairing_code('Room 204');" },
       { kind: 'code', label: 'Make an existing account an admin (after they register and confirm)', code: "select app_private.promote_to_admin('name@school.edu.ph');" },
       { kind: 'code', label: 'Delete readings older than a year (alerts and accounts are kept)', code: 'select app_private.purge_old_readings(365);' },
       { kind: 'note', text: 'The free Supabase plan pauses a project after a week without activity. If the devices have been off (holidays), open the Supabase dashboard and restore the project before classes resume.' },
@@ -192,7 +195,7 @@ export const GUIDE: GuideSection[] = [
       { kind: 'table', head: ['You see', 'Do this'], rows: [
         ['Room shows Offline', 'No reading for 5 minutes: check the device’s power and the Wi-Fi in that room. The LCD and Bluetooth alerts still work meanwhile.'],
         ['LCD: No Wi-Fi', 'The network is out of range, 5 GHz only, or behind a login page. The device needs a password-protected 2.4 GHz network.'],
-        ['LCD: Key error', 'The device key was mistyped or the device is disabled. Hold BOOT while powering up and enter the key again, or rotate it (Maintenance).'],
+        ['LCD: Key error', 'The device key was mistyped or the device is disabled. Hold BOOT while powering up and enter the key again, or make a new one (Devices → the room → Make a new device key).'],
         ['LCD or dashboard: Sensor problem', 'Check the SHT41 wiring (SDA 21, SCL 22, 3.3 V). Readings pause until it reads correctly.'],
         ['A teacher gets no alerts', 'Check their Phone setup status, Bluetooth on, battery set to Unrestricted, the room paired, and that it is within monitoring hours. Try “Send test alert”.'],
         ['You get no push alerts', 'Allow notifications for SilidSense, open All rooms once (it registers this phone), and remember there are none outside monitoring hours.'],

@@ -17,12 +17,8 @@ Bluetooth passes through walls. Each room therefore has a **signal limit**: the 
    - D. the next room, on the near side of the shared wall
    - E. the next room, middle
 2. The limit must sit **between A/B and C/D**: A and B must be stronger (closer to 0) than the limit, C, D and E weaker. Pick a value about halfway between the weakest in-room reading and the strongest outside reading.
-3. Save it (admin, Supabase SQL editor):
-   ```sql
-   update devices set signal_limit = -78
-   where room_id = (select id from rooms where name = 'Room 204');
-   ```
-   The app picks the new value up the next time it loads the room list.
+3. Save it (admin): in the app, **Devices → the room → Signal limit**, enter the value (e.g. `-78`) and tap **Save**.
+   Teachers' phones pick the new value up the next time the app loads their room list.
 4. Check it: walk from the hallway into the room. "You are here" should appear within about 1 minute. Walk out to the next room, and it should disappear within about 2 minutes, or switch to that room if it is also paired.
 5. For rooms side by side, repeat step 4 in both directions with the phone in a pocket and in a bag.
 

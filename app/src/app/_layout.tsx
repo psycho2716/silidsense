@@ -33,6 +33,8 @@ function RootNav() {
       </Stack.Protected>
       <Stack.Protected guard={admin}>
         <Stack.Screen name="(admin)" options={{ headerShown: false }} />
+        <Stack.Screen name="device/new" options={{ title: 'Add a room' }} />
+        <Stack.Screen name="device/[id]" options={{ title: 'Device' }} />
       </Stack.Protected>
       <Stack.Protected guard={approved}>
         <Stack.Screen name="room/[id]" options={{ title: 'Room' }} />

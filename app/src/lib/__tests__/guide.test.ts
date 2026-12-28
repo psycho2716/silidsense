@@ -24,17 +24,18 @@ describe('admin guide', () => {
 
   it('every SQL function it tells the admin to run exists in the migrations', () => {
     const called = codeBlocks.flatMap((b) => [...b.code.matchAll(/app_private\.([a-z_]+)\(/g)].map((m) => m[1]));
-    expect(called).toEqual(expect.arrayContaining(['create_room_with_device', 'rotate_device_key', 'set_device_disabled',
-      'rotate_pairing_code', 'promote_to_admin', 'purge_old_readings']));
+    expect(called).toEqual(expect.arrayContaining(['promote_to_admin', 'purge_old_readings']));
     for (const fn of called) {
       expect(migrations).toMatch(new RegExp(`create or replace function app_private\\.${fn}\\(`));
     }
   });
 
-  it('every table and column it updates exists', () => {
-    const update = codeBlocks.find((b) => b.code.startsWith('update devices'))!;
-    expect(update.code).toContain('signal_limit');
-    expect(migrations).toMatch(/signal_limit smallint/);
+  it('sends device work to the Devices tab, not the SQL editor', () => {
+    for (const b of codeBlocks.filter((c) => /select|update/.test(c.code))) expect(b.code).not.toMatch(/devices|rooms|create_room|rotate_|set_device/);
+    const text = GUIDE.filter((s) => ['add-room', 'range', 'maintenance'].includes(s.id)).map(sectionText).join(' ');
+    expect(text).toContain('Devices');
+    expect(text).toMatch(/Make a new device key/);
+    expect(text).toMatch(/Turn the device off/);
   });
 
   it('the level table is the app’s own level list', () => {
@@ -60,7 +61,7 @@ describe('admin guide', () => {
   it('search finds topics by any words, case-insensitively', () => {
     expect(searchGuide('').length).toBe(GUIDE.length);
     expect(searchGuide('OFFLINE').map((s) => s.id)).toEqual(expect.arrayContaining(['troubleshooting', 'alerts']));
-    expect(searchGuide('rotate key').map((s) => s.id)).toEqual(['maintenance', 'troubleshooting']);
+    expect(searchGuide('new device key').map((s) => s.id)).toEqual(expect.arrayContaining(['maintenance', 'troubleshooting']));
     expect(searchGuide('qr sticker').map((s) => s.id)).toContain('add-room');
     expect(searchGuide('zzzz nothing')).toEqual([]);
     expect(sectionText(GUIDE[0])).toContain(GUIDE[0].title);

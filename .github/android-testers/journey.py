@@ -281,6 +281,30 @@ tab("Alert log")
 shot("alert log")
 tab("Accounts")
 see(r"Pat Pending", "accounts: pending request")
+# Devices: add a room in the app, then fix its "problems"
+tab("Devices")
+see(r"^Room 204,", "devices: list of rooms and their devices")
+tap(r"^Add a room and its device$")
+fill(r"^Room name", "Room 301")
+tap(r"^Add room$", scroll=True)
+see(r"^Device key: shown only now$", "devices: room added, device key shown once")
+if not wait(r"^SilidSense . teachers: scan to pair$", 20, scroll=True):
+    problems.append("devices: the new room's QR sticker is not shown")
+shot("devices: the new room's QR sticker")
+tap(r"^I have entered or written down the key$", scroll=True)
+tap(r"^Done$", scroll=True)
+tap(r"^Room 301,", scroll=True)
+see(r"^QR sticker$", "devices: the room's page")
+tap(r"^Make a new device key$", scroll=True)
+tap(r"(?i)^make key$")
+see(r"^Device key: shown only now$", "devices: a new device key")
+tap(r"^Turn the device off$", scroll=True)
+tap(r"(?i)^turn off$")
+see(r"^Turned off\.$", "devices: device turned off")
+adb("shell", "input", "keyevent", "KEYCODE_BACK")
+time.sleep(2)
+if not wait(r"^Room 301, Turned off", 20, scroll=True):
+    problems.append("devices: the list does not show Room 301 as turned off")
 tab("Guide")
 see(r"^How SilidSense works$", "guide: topics")
 # Search first, while the search box is at the top of the screen
@@ -298,11 +322,11 @@ if at:
     adb("shell", "input", "keyevent", "KEYCODE_MOVE_END", *["KEYCODE_DEL"] * 20)
     back_if_keyboard()
 see(r"^Tap a topic to open it", "guide: search cleared, all topics back")
-# A topic further down: scroll to it, open it, scroll to its SQL command
+# A topic further down: scroll to it, open it, scroll to its steps
 tap(r"^Adding a room and its device$", scroll=True)
-if not wait(r"create_room_with_device", 30, scroll=True):
+if not wait(r"Add a room and its device”", 30, scroll=True):
     fail("guide: the Adding a room topic did not open")
-shot("guide: adding a room, with the SQL command")
+shot("guide: adding a room in the Devices tab")
 tab("All rooms")
 shot("all rooms, sign out in the header")
 tap(r"^Sign out$")  # header button

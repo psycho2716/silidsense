@@ -46,19 +46,14 @@ The LCD's MISO (SDO) and touch pins stay unconnected.
 
 ## Registering the room (admin)
 
-In the Supabase SQL editor:
+In the app: **Devices → Add a room and its device**. Enter the room name (as it should show on the LCD, up to 24 characters) and the building, and leave the signal limit at −75 until the room is calibrated.
 
-```sql
-select * from app_private.create_room_with_device('Room 204', 'Main building');
-```
+The app then shows:
 
-Write down the three values on a **paper slip that you destroy after setup**:
+- the **device key** (64 characters), **only this once**. Enter it on the device's setup page (next section). Easiest: on the same phone, long-press the key and copy it, then join the device's hotspot and paste it. Or write it down in its groups of 8 on a **paper slip that you destroy after setup**. If it is lost, tap the room in Devices → *Make a new device key*.
+- the room's **QR sticker**. Take a screenshot and print it. To print many on one A4 sheet from a computer: `node tools/sticker/make-sheet.mjs rooms.csv` (lines `Room name,CODE`; each room's code is under its sticker in Devices).
 
-- `device_key` (64 characters). It is shown only once, and you enter it on the device's setup page.
-- `pairing_code` (12 characters), for the sticker.
-- `bluetooth_id`. The device learns it from the server, so you don't need to enter it.
-
-Print the sticker: `node tools/sticker/make-sticker.mjs "Room 204" <pairing_code>`, or use `make-sheet.mjs` for all rooms at once.
+The device learns its Bluetooth id and room name from the server; you don't enter them.
 
 ## Connecting the device to the teachers' Wi-Fi
 
@@ -67,7 +62,7 @@ Print the sticker: `node tools/sticker/make-sticker.mjs "Room 204" <pairing_code
 3. Choose **Configure WiFi**, pick the teachers' **2.4 GHz** network and enter its password.
 4. In **Device key**, paste the 64-character key. Leave **Readings URL** as it is unless told otherwise.
 5. Save. The page closes; within about 30 seconds the LCD shows the room name, the heat index and **Wi-Fi OK**.
-6. Destroy the paper slip with the key.
+6. Destroy the paper slip with the key, if you wrote one. The room shows **Online** in Devices.
 
 The setup page closes by itself after 5 minutes. It never opens because of a Wi-Fi drop, so students cannot reach it.
 
@@ -83,10 +78,10 @@ If the bottom line shows **Key error**, the key was mistyped. Hold BOOT while po
 
 ## Replacing a broken board
 
-1. `select app_private.rotate_device_key('Room 204');` gives a new key.
+1. Devices → the room → **Make a new device key**. The old key stops working.
 2. Flash the new board and enter the new key on its setup page.
 3. The sticker and all teachers' pairings stay valid.
 
 ## Lost or stolen device
 
-`select app_private.set_device_disabled('Room 204', true);` makes the server refuse it immediately. Re-enable it with `false`, or rotate the key.
+Devices → the room → **Turn the device off** makes the server refuse its readings immediately. **Turn the device on** when it is found, or make a new key (which also turns it on).

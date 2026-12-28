@@ -226,3 +226,42 @@ export async function registerPushToken(token: string) {
   const { error } = await supabase.rpc('register_push_token', { p_token: token });
   if (error) fail(error, 'Could not register this phone for alerts.');
 }
+
+// --------------------------------------------------- devices (admin only)
+export async function adminDevices(): Promise<import('./devices').DeviceRow[]> {
+  const { data, error } = await supabase.rpc('admin_devices');
+  if (error) fail(error, 'Could not load the devices.');
+  return ((data ?? []) as any[]).map((d) => ({ ...d, signal_limit: Number(d.signal_limit), paired_teachers: Number(d.paired_teachers) }));
+}
+
+/** Registers a room and its device. The device key is returned only this once. */
+export async function adminAddRoom(name: string, building: string, signalLimit: number) {
+  const { data, error } = await supabase.rpc('admin_add_room', { p_name: name.trim(), p_building: building.trim(), p_signal_limit: signalLimit });
+  if (error) fail(error, 'Could not add the room.');
+  return (data as any[])[0] as { room_id: string; device_id: string; device_key: string; pairing_code: string };
+}
+
+export async function adminUpdateDevice(deviceId: string, name: string, building: string, signalLimit: number) {
+  const { error } = await supabase.rpc('admin_update_device', {
+    p_device_id: deviceId, p_name: name.trim(), p_building: building.trim(), p_signal_limit: signalLimit,
+  });
+  if (error) fail(error, 'Could not save the changes.');
+}
+
+/** A new device key (board replaced). Returned only this once. */
+export async function adminRotateDeviceKey(deviceId: string): Promise<string> {
+  const { data, error } = await supabase.rpc('admin_rotate_device_key', { p_device_id: deviceId });
+  if (error) fail(error, 'Could not make a new device key.');
+  return data as string;
+}
+
+export async function adminRotatePairingCode(deviceId: string): Promise<string> {
+  const { data, error } = await supabase.rpc('admin_rotate_pairing_code', { p_device_id: deviceId });
+  if (error) fail(error, 'Could not make a new QR code.');
+  return data as string;
+}
+
+export async function adminSetDeviceDisabled(deviceId: string, disabled: boolean) {
+  const { error } = await supabase.rpc('admin_set_device_disabled', { p_device_id: deviceId, p_disabled: disabled });
+  if (error) fail(error, 'Could not change the device.');
+}
