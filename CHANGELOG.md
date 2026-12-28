@@ -4,7 +4,7 @@ Every change to the app gets a new `version` in `app/app.config.ts` and an entry
 "OTA" = delivered as an over-the-air update to installed APKs; "APK" = needs a new build.
 The runtime version (OTA compatibility) changes only with native changes; see CLAUDE.md.
 
-## 1.2.0 (2026-12-28, OTA not yet published, runtime 1.0.0)
+## 1.2.0 (2026-12-28, OTA update 01a2bc9a, runtime 1.0.0)
 - Admin: new **Devices** tab. Add a room and its device in the app (no SQL editor): the device key is
   shown once (long-press to copy, or in groups of 8 to write down) with the room's QR sticker on screen
   (screenshot to print). Tap a room to see its sticker, rename it, change its building or signal limit,
