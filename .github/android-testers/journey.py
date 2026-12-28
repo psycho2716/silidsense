@@ -290,7 +290,14 @@ if not find(r"topics? match"):
     problems.append("guide search shows no match count")
 if find(r"^Privacy and security$"):
     problems.append("guide search did not filter the topics")
-fill(r"Search the guide", "")
+# Clear the search (an empty field reports its placeholder as text, so check the screen instead)
+at = wait(r"^offline$", field=True)
+if at:
+    adb("shell", "input", "tap", str(at[0]), str(at[1]))
+    time.sleep(1)
+    adb("shell", "input", "keyevent", "KEYCODE_MOVE_END", *["KEYCODE_DEL"] * 20)
+    back_if_keyboard()
+see(r"^Tap a topic to open it", "guide: search cleared, all topics back")
 # A topic further down: scroll to it, open it, scroll to its SQL command
 tap(r"^Adding a room and its device$", scroll=True)
 if not wait(r"create_room_with_device", 30, scroll=True):
