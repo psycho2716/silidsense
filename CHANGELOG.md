@@ -4,7 +4,7 @@ Every change to the app gets a new `version` in `app/app.config.ts` and an entry
 "OTA" = delivered as an over-the-air update to installed APKs; "APK" = needs a new build.
 The runtime version (OTA compatibility) changes only with native changes; see CLAUDE.md.
 
-## 1.1.0 (2026-12-28, OTA not yet published, runtime 1.0.0)
+## 1.1.0 (2026-12-28, OTA update 01a2bc62, runtime 1.0.0)
 - Admin: new Guide tab with the project's documentation in the app: how the system works, heat index
   levels, alert rules, daily tasks, approving accounts, adding rooms and devices (SQL commands), installing
   a device, room range calibration, helping teachers, maintenance, troubleshooting, the pilot, privacy, and
