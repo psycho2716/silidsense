@@ -35,7 +35,7 @@ export const GUIDE: GuideSection[] = [
       { kind: 'p', text: 'Each classroom has a device (ESP32 with an SHT41 sensor and an LCD). Every 30 seconds it measures temperature and humidity, works out the heat index, shows it on the LCD and broadcasts it by Bluetooth. Over the teachers’ Wi-Fi it also sends each reading to the server, which updates this dashboard.' },
       { kind: 'bullets', items: [
         'Teachers pair with rooms once by scanning the QR sticker on the device. The paired teacher who is IN the room gets the heat alert on their phone by Bluetooth, even with the app closed and without internet.',
-        'The admin (you) gets a push alert for every room, wherever you are, and sees all rooms live on All rooms.',
+        'The admin (you) gets a push alert for every room, wherever you are, sees all rooms live on All rooms, approves teacher accounts, and manages the classroom devices: adding rooms, installing and calibrating devices, replacing or disabling them.',
         'Students only read the LCD; they have no account.',
         'Only a paired teacher in the room can cancel their current class, and only at the Danger level (42 °C and above). The admin cannot cancel classes, acknowledge a teacher’s alert or change room settings.',
       ] },
@@ -94,7 +94,7 @@ export const GUIDE: GuideSection[] = [
         'Approve: the teacher can pair rooms. Reject: for people who are not on the list (only pending requests can be rejected).',
         'When a teacher leaves the school, open Accounts → Approved and tap “Turn off account”. They lose access and their pairings. A turned-off account can be approved again later.',
       ] },
-      { kind: 'note', text: 'Nobody can register as an admin. A second admin is made by the project team in the SQL editor (see Maintenance). An admin who also teaches uses a separate teacher account.' },
+      { kind: 'note', text: 'Nobody can register as an admin. A second admin is made in the SQL editor (see Maintenance). An admin who also teaches uses a separate teacher account.' },
     ],
   },
   {
@@ -102,7 +102,7 @@ export const GUIDE: GuideSection[] = [
     title: 'Adding a room and its device',
     summary: 'Register the room, get its device key and print the QR sticker.',
     blocks: [
-      { kind: 'p', text: 'Done by the project team in the Supabase SQL editor, once per room:' },
+      { kind: 'p', text: 'You (the admin) do this in the Supabase SQL editor, once per room. You need your own login to the SilidSense Supabase project; ask whoever set it up to invite you.' },
       sqlEditor,
       { kind: 'code', label: 'Register a room (change the name and building)', code: "select * from app_private.create_room_with_device('Room 204', 'Main building');" },
       { kind: 'bullets', items: [
@@ -173,7 +173,7 @@ export const GUIDE: GuideSection[] = [
   {
     id: 'maintenance',
     title: 'Maintenance',
-    summary: 'Broken or lost devices, leaked QR codes, a second admin, old data.',
+    summary: 'Your device upkeep: broken or lost devices, leaked QR codes, a second admin, old data.',
     blocks: [
       sqlEditor,
       { kind: 'code', label: 'Board replaced: new key for the same room (sticker and pairings stay valid)', code: "select app_private.rotate_device_key('Room 204');" },

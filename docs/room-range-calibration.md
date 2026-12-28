@@ -17,7 +17,7 @@ Bluetooth passes through walls. Each room therefore has a **signal limit**: the 
    - D. the next room, on the near side of the shared wall
    - E. the next room, middle
 2. The limit must sit **between A/B and C/D**: A and B must be stronger (closer to 0) than the limit, C, D and E weaker. Pick a value about halfway between the weakest in-room reading and the strongest outside reading.
-3. Save it (project team, SQL editor):
+3. Save it (admin, Supabase SQL editor):
    ```sql
    update devices set signal_limit = -78
    where room_id = (select id from rooms where name = 'Room 204');

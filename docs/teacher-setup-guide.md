@@ -6,7 +6,7 @@ SilidSense alerts you when the classroom you are in gets too hot, and lets you c
 
 ## 1. Install the app
 
-1. Open the install link or scan the install QR code from the project team.
+1. Open the install link or scan the install QR code from the admin.
 2. Android may warn about installing from outside Google Play. Allow it for your browser: **Settings → Apps → (your browser) → Install unknown apps → Allow**.
 3. Open the downloaded file and tap **Install**.
 

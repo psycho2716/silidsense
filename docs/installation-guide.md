@@ -44,7 +44,7 @@ The LCD's MISO (SDO) and touch pins stay unconnected.
 3. Connect the ESP32 by USB and run `pio run -e esp32dev -t upload` from the `firmware/` folder.
 4. Optional: `pio device monitor` shows the serial log.
 
-## Registering the room (project team)
+## Registering the room (admin)
 
 In the Supabase SQL editor:
 

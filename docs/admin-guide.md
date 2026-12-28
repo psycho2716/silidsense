@@ -1,6 +1,6 @@
 # SilidSense: admin guide
 
-The admin approves teacher accounts, receives the alerts of every room, and watches all rooms on a live dashboard. The admin **cannot** cancel classes, acknowledge a teacher's alert or change room settings. An admin who also teaches uses a separate teacher account.
+The admin approves teacher accounts, receives the alerts of every room, watches all rooms on a live dashboard, and **manages the classroom devices**: registering rooms and their devices, installing and calibrating them, and replacing or disabling them. The admin **cannot** cancel classes, acknowledge a teacher's alert or change room settings. An admin who also teaches uses a separate teacher account.
 
 The same guide, with the SQL commands for rooms and devices, is in the app's **Guide** tab.
 
@@ -9,6 +9,14 @@ The same guide, with the SQL commands for rooms and devices, is in the app's **G
 1. Install the app (see the teacher guide, step 1) and request an account like a teacher.
 2. The project team turns it into the admin account (`app_private.promote_to_admin`).
 3. Sign in and **allow notifications**: the dashboard registers this phone for push alerts. Alerts come over the internet, so you do not need to be on campus.
+
+## Managing the devices
+
+Device work is done in the Supabase SQL editor of the SilidSense project; you need your own Supabase login (ask whoever set up the project to invite you).
+
+- Register a room and its device, then print its QR sticker: see `installation-guide.md`.
+- Set each room's Bluetooth range: see `room-range-calibration.md`.
+- Replace a broken board, disable a lost device, or replace a leaked QR code: see the app's Guide tab → Maintenance.
 
 ## Approving accounts
 
