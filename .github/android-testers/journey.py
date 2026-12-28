@@ -283,13 +283,17 @@ tab("Accounts")
 see(r"Pat Pending", "accounts: pending request")
 tab("Guide")
 see(r"^How SilidSense works$", "guide: topics")
-tap(r"^Adding a room and its device$")
-see(r"create_room_with_device", "guide: adding a room, with the SQL command")
-tap(r"^Adding a room and its device$")
+# Search first, while the search box is at the top of the screen
 fill(r"Search the guide", "offline")
 see(r"^Troubleshooting$", "guide: search for offline")
 if find(r"^Privacy and security$"):
     problems.append("guide search did not filter the topics")
+fill(r"Search the guide", "")
+# A topic further down: scroll to it, open it, scroll to its SQL command
+tap(r"^Adding a room and its device$", scroll=True)
+if not wait(r"create_room_with_device", 30, scroll=True):
+    fail("guide: the Adding a room topic did not open")
+shot("guide: adding a room, with the SQL command")
 tab("All rooms")
 shot("all rooms, sign out in the header")
 tap(r"^Sign out$")  # header button
