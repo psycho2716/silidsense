@@ -2,6 +2,8 @@
 
 The admin approves teacher accounts, receives the alerts of every room, and watches all rooms on a live dashboard. The admin **cannot** cancel classes, acknowledge a teacher's alert or change room settings. An admin who also teaches uses a separate teacher account.
 
+The same guide, with the SQL commands for rooms and devices, is in the app's **Guide** tab.
+
 ## Getting started
 
 1. Install the app (see the teacher guide, step 1) and request an account like a teacher.
