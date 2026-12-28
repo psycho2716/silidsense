@@ -25,10 +25,14 @@ export default function Guide() {
         style={{ minHeight: 48, borderRadius: radius, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card,
           paddingHorizontal: space(3), fontSize: 16, color: colors.ink }}
       />
-      {searching && results.length === 0 ? <Muted>Nothing matches “{query.trim()}”.</Muted> : null}
-      {!searching ? <Muted>Tap a topic to open it. Commands can be copied with a long press.</Muted> : null}
+      {searching ? (
+        <Muted>
+          {results.length === 0 ? `Nothing matches “${query.trim()}”.`
+            : `${results.length} topic${results.length === 1 ? '' : 's'} match “${query.trim()}”. Tap one to open it.`}
+        </Muted>
+      ) : <Muted>Tap a topic to open it. Commands can be copied with a long press.</Muted>}
       {results.map((s) => (
-        <Section key={s.id} section={s} open={searching || !!open[s.id]}
+        <Section key={s.id} section={s} open={!!open[s.id]}
           onToggle={() => setOpen((o) => ({ ...o, [s.id]: !o[s.id] }))} />
       ))}
     </Screen>

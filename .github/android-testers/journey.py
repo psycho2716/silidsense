@@ -286,6 +286,8 @@ see(r"^How SilidSense works$", "guide: topics")
 # Search first, while the search box is at the top of the screen
 fill(r"Search the guide", "offline")
 see(r"^Troubleshooting$", "guide: search for offline")
+if not find(r"topics? match"):
+    problems.append("guide search shows no match count")
 if find(r"^Privacy and security$"):
     problems.append("guide search did not filter the topics")
 fill(r"Search the guide", "")

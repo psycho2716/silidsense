@@ -8,7 +8,8 @@ The runtime version (OTA compatibility) changes only with native changes; see CL
 - Admin: new Guide tab with the project's documentation in the app: how the system works, heat index
   levels, alert rules, daily tasks, approving accounts, adding rooms and devices (SQL commands), installing
   a device, room range calibration, helping teachers, maintenance, troubleshooting, the pilot, privacy, and
-  links to the full documents on GitHub. Searchable; commands can be copied with a long press.
+  links to the full documents on GitHub. Searchable (matching topics are listed closed, with a count);
+  commands can be copied with a long press.
 
 ## 1.0.2 (2026-12-27, OTA update 01a2b6e4, runtime 1.0.0)
 - Password fields (sign in, request an account, reset password) have a show/hide button (eye).
