@@ -4,6 +4,12 @@ Every change to the app gets a new `version` in `app/app.config.ts` and an entry
 "OTA" = delivered as an over-the-air update to installed APKs; "APK" = needs a new build.
 The runtime version (OTA compatibility) changes only with native changes; see CLAUDE.md.
 
+## 1.4.0 (2026-12-31, APK with 1.3.0's runtime 1.3.0; proposed design, awaiting approval)
+- New colours: a cool blue for everything you tap, warm colours only for heat.
+- Rooms show a thermometer with a notch where alerts start; the teacher's current room adds the classroom
+  screen's tip and the distance to the alert. The admin's Devices tab starts with what needs attention.
+- The logo, icon, splash and emails keep the old orange.
+
 ## 1.3.2 (2026-12-31, APK with 1.3.0's runtime 1.3.0)
 - No header bars on any screen. Screen titles are part of the page, **Sign out** is at the bottom of the
   admin's Devices tab, and going back uses the phone's Back button or gesture.

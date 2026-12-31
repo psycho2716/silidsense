@@ -47,9 +47,11 @@ export default function MyRooms() {
         <Muted>You are not in one of your rooms right now.</Muted>
       ) : null}
       {others.length > 0 ? <Muted>Your rooms</Muted> : null}
-      {others.map((r) => (
-        <RoomCard key={r.room_id} room={r} now={t.now} onPress={() => router.push({ pathname: '/room/[id]', params: { id: r.room_id } })} />
-      ))}
+      <View>
+        {others.map((r) => (
+          <RoomCard key={r.room_id} room={r} now={t.now} onPress={() => router.push({ pathname: '/room/[id]', params: { id: r.room_id } })} />
+        ))}
+      </View>
     </ScrollView>
   );
 }

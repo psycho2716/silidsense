@@ -14,7 +14,7 @@ export interface Level {
 }
 
 export const LEVELS: readonly Level[] = [
-  { key: 'normal', index: 0, name: 'Normal', deped: 'Hayo', color: '#16A34A', textColor: '#FFFFFF', range: 'Below 27 °C' },
+  { key: 'normal', index: 0, name: 'Normal', deped: 'Hayo', color: '#16A34A', textColor: '#06210F', range: 'Below 27 °C' },
   { key: 'caution', index: 1, name: 'Caution', deped: 'Hinay', color: '#FACC15', textColor: '#1F2937', range: '27 to 32 °C' },
   { key: 'extremeCaution', index: 2, name: 'Extreme caution', deped: 'Hinga', color: '#F97316', textColor: '#1F2937', range: '33 to 41 °C' },
   { key: 'danger', index: 3, name: 'Danger', deped: 'Hinto', color: '#DC2626', textColor: '#FFFFFF', range: '42 to 51 °C' },
@@ -58,4 +58,21 @@ export const formatC = (v: number | null | undefined) =>
 export function formatLimit(v: number): string {
   const r = round1(v);
   return Number.isInteger(r) ? `${r} °C` : `${r.toFixed(1)} °C`;
+}
+
+/** The same advice the classroom screen shows (firmware: levelTip). */
+const TIPS: Record<LevelKey, string> = {
+  normal: 'Stay hydrated',
+  caution: 'Drink water often',
+  extremeCaution: 'Drink water often',
+  danger: 'Water break, cool down',
+  extremeDanger: 'Stop activity, cool down',
+};
+export const levelTip = (heatIndex: number) => TIPS[levelFor(heatIndex).key];
+
+/** How close the room is to alerting, in one sentence. */
+export function limitSentence(heatIndex: number, limit: number): string {
+  const gap = round1(round1(limit) - round1(heatIndex));
+  if (gap > 0) return `${gap.toFixed(1)} °C below the alert.`;
+  return gap === 0 ? 'At the alert temperature.' : `${(-gap).toFixed(1)} °C over the alert.`;
 }

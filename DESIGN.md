@@ -1,5 +1,49 @@
 # SilidSense design notes
 
+## App direction (proposed 2026-12-31, waiting for the owner's OK)
+
+**Who.** Teachers in a hot classroom and the school admin, on Android phones, often in bright light, not
+technical. Students read the classroom screen.
+
+**The two questions.** Teacher: "How hot is my room?" and "What do I do?" Admin: "Which room needs me?"
+and "Are all devices working?"
+
+**Idea and signature.** The classroom thermometer and the school's own words *Hayo, Hinay, Hinga, Hinto*.
+Each room is a thermometer on its side, with a notch where alerts begin, then one sentence with the
+classroom screen's tip and the distance to the alert. A "door sign" (a big level-coloured block) was the
+other candidate; it shows the level but not how close the room is to alerting.
+
+**Colour.** Warm colours belong to the heat scale only. The old burnt orange sat inside that scale, so
+every button looked like a warning; everything you tap is now a cool "shade" blue.
+
+| Token | Hex | From | Job | Contrast on wall / white |
+|---|---|---|---|---|
+| `bg` | `#F3F7F8` | whitewashed wall | page | |
+| `ink` | `#132A33` | blackboard slate | text | 13.8 / 14.9 |
+| `muted` | `#4D636D` | chalk dust | secondary text | 5.9 / 6.3 |
+| `primary` | `#0B5C75` | shade | buttons, links, tabs | 7.0 / 7.5 (white on it 7.5) |
+| `ok` | `#126B3A` | | all fine | 6.1 / 6.6 |
+| `danger` | `#B42318` | | heat alert, remove | 6.1 / 6.6 |
+| `lineStrong` | `#7A8F99` | | control borders | 3.1 / 3.4 |
+
+Heat colours stay as on the classroom screen; text on green is now dark (5.2:1, white was 3.3:1).
+
+**Type.** The phone's own Roboto; readings heavy and tabular.
+
+**Layout.** One column. Lists are rows with lines; a card only for the room you are in.
+
+```
+Room 204                        43.0 °C
+Hinto · Danger
+(●█████████████████|██░░░░░░░)
+                  Alert at 42°
+Water break, cool down. 1.0 °C over the alert.
+```
+
+**Rules.** No warm colour on a button. No decorative motion. No state shown by colour alone.
+
+The logo, icon, splash and emails below still use the old orange.
+
 ## Logo
 
 **Story.** *Silid* is Tagalog for "room" (*silid-aralan*, classroom); *sense* is what the device does.
@@ -14,7 +58,7 @@ The mark is a classroom door on its threshold, with a thermometer cut into it re
 
 The arch with its step also reads a little like an alert bell, which suits a heat-alert app.
 
-**Colours** (the same as the app, `app/src/components/theme.ts` and `app/src/lib/heatIndex.ts`):
+**Colours** (still the old app colours; see the proposal above, `app/src/components/theme.ts` and `app/src/lib/heatIndex.ts`):
 
 | Role | Hex | Where else |
 |---|---|---|

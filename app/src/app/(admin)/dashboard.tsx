@@ -4,20 +4,25 @@ import { RefreshControl, ScrollView, Text, View } from 'react-native';
 
 import { RoomCard } from '@/components/RoomCard';
 import { colors, space } from '@/components/theme';
-import { Button, Card, ErrorText, Loading, Muted, Row, Title } from '@/components/ui';
+import { Button, Card, ErrorText, Loading, Muted, Title } from '@/components/ui';
 import { registerAdminPhone } from '@/hooks/usePush';
 import { useRooms } from '@/hooks/useRooms';
 import { sortRooms, summary } from '@/lib/dashboard';
 import { signOut } from '@/lib/api';
 import { versionLabel } from '@/lib/version';
 
-function Count({ n, label, color }: { n: number; label: string; color: string }) {
-  return (
-    <View style={{ flex: 1, alignItems: 'center' }} accessible accessibilityLabel={`${n} ${label}`}>
-      <Text style={{ fontSize: 30, fontWeight: '800', color: n ? color : colors.muted }}>{n}</Text>
-      <Muted style={{ textAlign: 'center' }}>{label}</Muted>
-    </View>
-  );
+/** The admin's two questions in one sentence: is anything wrong, and where? */
+function headline(s: { working: number; notWorking: number; openAlerts: number }) {
+  const n = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+  const problems = [
+    s.openAlerts ? n(s.openAlerts, 'heat alert', 'heat alerts') : '',
+    s.notWorking ? n(s.notWorking, 'device not working', 'devices not working') : '',
+  ].filter(Boolean);
+  return {
+    title: problems.length ? problems.join(', ') : 'All rooms are fine',
+    detail: `${n(s.working, 'device', 'devices')} working.`,
+    color: s.openAlerts ? colors.danger : s.notWorking ? colors.ink : colors.ok,
+  };
 }
 
 export default function Dashboard() {
@@ -30,7 +35,7 @@ export default function Dashboard() {
     register();
   }, []);
 
-  const sum = summary(rooms, now);
+  const head = headline(summary(rooms, now));
 
   return (
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: space(4), gap: space(3) }}
@@ -42,13 +47,10 @@ export default function Dashboard() {
         </Card>
       ) : null}
       {rooms.length > 0 ? (
-        <Card>
-          <Row>
-            <Count n={sum.working} label="working" color={colors.ok} />
-            <Count n={sum.notWorking} label="not working" color={colors.danger} />
-            <Count n={sum.openAlerts} label={sum.openAlerts === 1 ? 'heat alert' : 'heat alerts'} color={colors.danger} />
-          </Row>
-        </Card>
+        <View style={{ gap: space(1), paddingVertical: space(2) }} accessible>
+          <Text style={{ fontSize: 28, lineHeight: 34, fontWeight: '800', color: head.color }}>{head.title}</Text>
+          <Muted>{head.detail}</Muted>
+        </View>
       ) : null}
       <Button title="+ Add device" onPress={() => router.push('/device/setup')} testID="add-device" />
       <ErrorText>{error}</ErrorText>
@@ -59,9 +61,11 @@ export default function Dashboard() {
           <Muted>Plug in a SilidSense device in a classroom, then tap “Add device” and scan the code on its screen.</Muted>
         </Card>
       ) : null}
-      {sortRooms(rooms, now).map((r) => (
-        <RoomCard key={r.room_id} room={r} now={now} onPress={() => router.push({ pathname: '/room/[id]', params: { id: r.room_id } })} />
-      ))}
+      <View>
+        {sortRooms(rooms, now).map((r) => (
+          <RoomCard key={r.room_id} room={r} now={now} onPress={() => router.push({ pathname: '/room/[id]', params: { id: r.room_id } })} />
+        ))}
+      </View>
       <Button title="Sign out" kind="secondary" onPress={signOut} />
       <Muted style={{ textAlign: 'center', fontSize: 12 }}>{versionLabel()}</Muted>
     </ScrollView>
