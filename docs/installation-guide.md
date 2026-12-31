@@ -42,6 +42,9 @@ The LCD's own MISO (SDO) and T_IRQ stay unconnected.
 
 ## Flashing the firmware
 
+Ready-made images and the full step-by-step guide are in
+[`firmware/release/2.0.0/`](../firmware/release/2.0.0/README.md). To build from source instead:
+
 1. Install PlatformIO (`pip install platformio`) on a laptop.
 2. In `firmware/platformio.ini`, set `SILID_DEFAULT_API_URL` to `https://<project-ref>.supabase.co/functions/v1/readings`.
 3. Connect the ESP32 by USB and run `pio run -e esp32dev -t upload` from the `firmware/` folder.
