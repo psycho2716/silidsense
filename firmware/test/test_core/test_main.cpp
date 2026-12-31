@@ -10,6 +10,7 @@
 #include "heat_index.h"
 #include "reading_buffer.h"
 #include "schedule.h"
+#include "setup_protocol.h"
 #include "validation.h"
 
 using namespace silid;
@@ -342,7 +343,6 @@ void test_screen_matches_plan_example() {
   TEST_ASSERT_EQUAL_HEX16(0xFD20, sc.barColor);
   TEST_ASSERT_EQUAL_STRING("Temp 32.0 C | Humidity 70%", sc.readingsLine.c_str());
   TEST_ASSERT_EQUAL_STRING("Drink water often", sc.tip.c_str());
-  TEST_ASSERT_EQUAL_STRING("Limit 42 C", sc.limitText.c_str());
   TEST_ASSERT_EQUAL_STRING("Wi-Fi OK", sc.wifiText.c_str());
 }
 
@@ -375,10 +375,40 @@ void test_time_format() {
   TEST_ASSERT_EQUAL_STRING("6:00 PM", formatTime12h(18, 0).c_str());
 }
 
-void test_limit_text_decimal() {
-  DeviceStatus s = baseStatus();
-  s.limitC = 40.5;
-  TEST_ASSERT_EQUAL_STRING("Limit 40.5 C", buildScreen(s).limitText.c_str());
+void test_setup_frames_join_into_one_message() {
+  FrameAssembler a;
+  uint8_t first[21] = {1};
+  for (int i = 1; i < 21; i++) first[i] = 'a';
+  uint8_t last[11] = {0};
+  for (int i = 1; i < 11; i++) last[i] = 'b';
+  TEST_ASSERT_TRUE(a.push(first, sizeof first) == FrameAssembler::Result::More);
+  TEST_ASSERT_TRUE(a.push(last, sizeof last) == FrameAssembler::Result::Complete);
+  TEST_ASSERT_EQUAL_STRING("aaaaaaaaaaaaaaaaaaaabbbbbbbbbb", a.message().c_str());
+  // The next message starts clean.
+  TEST_ASSERT_TRUE(a.push(first, sizeof first) == FrameAssembler::Result::More);
+  TEST_ASSERT_EQUAL_UINT32(20, a.message().size());
+}
+
+void test_setup_frames_refuse_bad_input() {
+  FrameAssembler a;
+  uint8_t bad[3] = {2, 'x', 'y'};
+  TEST_ASSERT_TRUE(a.push(bad, 3) == FrameAssembler::Result::Error);
+  TEST_ASSERT_TRUE(a.push(bad, 0) == FrameAssembler::Result::Error);
+  uint8_t shortMsg[10] = {0};  // shorter than nonce + tag
+  TEST_ASSERT_TRUE(a.push(shortMsg, 10) == FrameAssembler::Result::Error);
+  uint8_t chunk[201] = {1};
+  for (int i = 0; i < 3; i++) TEST_ASSERT_TRUE(a.push(chunk, 201) == FrameAssembler::Result::More);
+  TEST_ASSERT_TRUE(a.push(chunk, 201) == FrameAssembler::Result::Error);  // over 600
+  TEST_ASSERT_EQUAL_UINT32(0, a.message().size());
+}
+
+void test_screen_qr_contents() {
+  TEST_ASSERT_EQUAL_STRING("silidsense:pair:ABCDEFGH2345", pairingQrContent("ABCDEFGH2345").c_str());
+  const uint8_t secret[16] = {0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77,
+                              0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff};
+  TEST_ASSERT_EQUAL_STRING("silidsense:setup:3F2A:00112233445566778899aabbccddeeff",
+                           setupQrContent("3F2A", secret).c_str());
+  TEST_ASSERT_EQUAL_STRING("SilidSense-3F2A", setupDeviceName("3F2A").c_str());
 }
 
 int main(int, char**) {
@@ -413,6 +443,8 @@ int main(int, char**) {
   RUN_TEST(test_screen_alert_and_cancelled_states);
   RUN_TEST(test_screen_no_wifi_and_sensor_problem);
   RUN_TEST(test_time_format);
-  RUN_TEST(test_limit_text_decimal);
+  RUN_TEST(test_setup_frames_join_into_one_message);
+  RUN_TEST(test_setup_frames_refuse_bad_input);
+  RUN_TEST(test_screen_qr_contents);
   return UNITY_END();
 }

@@ -32,7 +32,7 @@ export default function Register() {
     return (
       <Screen>
         <Card>
-          <Muted>Request sent. If you get an email, open its link to confirm your address. The admin then checks your name against the school’s teacher list; you can pair rooms once approved.</Muted>
+          <Muted>Request sent. If you get an email, open its link to confirm your address. The admin then checks your name against the school’s teacher list; you can add your classrooms once approved.</Muted>
           <Button title="Back to sign in" onPress={() => router.replace('/sign-in')} />
         </Card>
       </Screen>

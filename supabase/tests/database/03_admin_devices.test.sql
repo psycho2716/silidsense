@@ -82,5 +82,26 @@ select throws_ok(format('select pair_device(%L)', :'code_a'), 'P0002', null, 'te
 select lives_ok(format('select pair_device(%L)', :'code_a2'), 'teacher: the new QR code pairs');
 reset role;
 
+-- -------------------------------------------- remote reset and removal
+select pg_temp.login('00000000-0000-0000-0000-0000000000b1');
+set local role authenticated;
+select throws_ok(format('select admin_reset_device(%L)', :'dev_a'), '42501', null, 'teacher: cannot reset a device');
+select throws_ok(format('select admin_delete_device(%L)', :'dev_a'), '42501', null, 'teacher: cannot remove a device');
+reset role;
+select pg_temp.login('00000000-0000-0000-0000-0000000000a1');
+set local role authenticated;
+select admin_set_device_disabled(:'dev_a', true);
+select throws_ok(format('select admin_reset_device(%L)', :'dev_a'), '55000', null, 'admin: a turned-off device cannot hear a reset');
+select admin_set_device_disabled(:'dev_a', false);
+select admin_reset_device(:'dev_a');
+select ok((select reset_requested_at is not null from admin_devices() where device_id = :'dev_a'), 'admin: asks a device to reset');
+select admin_rotate_device_key(:'dev_a') as key_a3 \gset
+select ok((select reset_requested_at is null from admin_devices() where device_id = :'dev_a'), 'setting it up again clears the reset');
+select admin_delete_device(:'dev_a');
+select is((select count(*)::int from rooms where id = :'room_a'), 0, 'admin: removing a device removes its room');
+select throws_ok(format('select admin_delete_device(%L)', :'dev_a'), 'P0002', null, 'admin: an unknown device is reported');
+reset role;
+select is((select count(*)::int from pairings where device_id = :'dev_a'), 0, 'and its pairings');
+
 select * from finish();
 rollback;

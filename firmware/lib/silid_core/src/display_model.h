@@ -29,7 +29,6 @@ struct Screen {
   bool barDarkText = true; // dark text on light colours
   std::string readingsLine;  // "Temp 32.0 C | Humidity 70%"
   std::string tip;           // "Drink water often"
-  std::string limitText;     // "Limit 42 C"
   std::string wifiText;      // "Wi-Fi OK" / "No Wi-Fi"
 };
 

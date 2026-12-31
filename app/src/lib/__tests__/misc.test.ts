@@ -1,7 +1,7 @@
 import { decodeAdvert, FLAG_ALERT_OPEN, FLAG_QUIET_HOURS } from '../blePayload';
 import { parsePairingQr, pairingQrContent } from '../qr';
 import { formatClock, formatDateTimeManila, formatTimeManila, inMonitoringHours, periodStart } from '../time';
-import { filterRooms, isOffline, roomState, sortRooms, statusText, summary, type RoomRow } from '../dashboard';
+import { isOffline, roomState, sortRooms, statusText, summary, type RoomRow } from '../dashboard';
 
 describe('Bluetooth payload', () => {
   // Same bytes as the firmware unit test (test_ble_payload_roundtrip).
@@ -32,7 +32,7 @@ describe('Bluetooth payload', () => {
 });
 
 describe('QR pairing codes', () => {
-  it('accepts the sticker content and bare codes', () => {
+  it('accepts the screen code and bare codes', () => {
     expect(parsePairingQr('silidsense:pair:ABCDEFGHJK23')).toBe('ABCDEFGHJK23');
     expect(parsePairingQr(' abcdefghjk23 ')).toBe('ABCDEFGHJK23');
     expect(parsePairingQr(pairingQrContent('ZZZZ2222YYYY'))).toBe('ZZZZ2222YYYY');
@@ -95,15 +95,14 @@ describe('admin dashboard', () => {
   });
   it('status text like the plan', () => {
     const t = (iso: string) => formatTimeManila(iso);
-    expect(statusText(rows[2], now, t)).toBe('Danger: alert open, teacher responded');
+    expect(statusText(rows[2], now, t)).toBe('Danger: heat alert, a teacher is handling it');
     expect(statusText(rows[3], now, t)).toBe('Extreme caution');
-    expect(statusText(rows[1], now, t)).toBe('Offline · last reading 1:12 PM: check power and Wi-Fi');
+    expect(statusText(rows[1], now, t)).toBe('Offline since 1:12 PM: check power and Wi-Fi');
   });
-  it('filters by building and level, and counts the summary', () => {
-    expect(filterRooms(rows, { building: 'Annex', state: null }, now).map((r) => r.name)).toEqual(['Room 202']);
-    expect(filterRooms(rows, { building: null, state: 'danger' }, now).map((r) => r.name)).toEqual(['Room 204']);
-    const s = summary(rows, now);
-    expect(s.counts).toMatchObject({ danger: 1, extremeCaution: 1, caution: 1, offline: 1 });
-    expect(s.openAlerts).toBe(1);
+  it('says when a device was reset', () => {
+    expect(statusText({ ...base, reset_requested_at: new Date(now).toISOString() }, now, formatTimeManila)).toBe('Reset: set it up again');
+  });
+  it('counts working, not working and open alerts', () => {
+    expect(summary(rows, now)).toEqual({ working: 3, notWorking: 1, openAlerts: 1 });
   });
 });

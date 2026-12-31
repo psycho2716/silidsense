@@ -20,7 +20,7 @@ const config: ExpoConfig = {
   owner: easOwner,
   scheme: 'silidsense',
   // Bump on EVERY change (also over-the-air updates): see CHANGELOG.md and CLAUDE.md.
-  version: '1.2.0',
+  version: '1.3.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
@@ -39,6 +39,7 @@ const config: ExpoConfig = {
     permissions: [
       'android.permission.CAMERA',
       'android.permission.BLUETOOTH_SCAN',
+      'android.permission.BLUETOOTH_CONNECT',
       'android.permission.ACCESS_FINE_LOCATION',
       'android.permission.ACCESS_COARSE_LOCATION',
       'android.permission.POST_NOTIFICATIONS',
@@ -58,8 +59,8 @@ const config: ExpoConfig = {
   // EAS Update (OTA): an update reaches builds with the same runtimeVersion. Kept apart from
   // `version` so bumping the version for a JS-only change does not cut phones off from updates.
   // Change it ONLY with native changes (new native library, icon, splash, permissions, SDK),
-  // which need a new APK anyway. "1.0.0" is what the appVersion policy gave the first OTA APK.
-  runtimeVersion: '1.0.0',
+  // which need a new APK anyway. 1.3.0 added Bluetooth device setup.
+  runtimeVersion: '1.3.0',
   updates: { url: `https://u.expo.dev/${easProjectId}` },
   experiments: { typedRoutes: true },
   extra: {

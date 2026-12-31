@@ -236,6 +236,17 @@ Deno.test({
       }
     });
 
+    await t.step("the reply carries the pairing code for the screen, and a reset asked for in the app", async () => {
+      let r = await postReadings(deviceKey, { readings: [] });
+      let j = await r.json();
+      assertEquals(j.pairing_code, pairingCode);
+      assertEquals(j.reset, false);
+      await sql(`update public.devices set reset_requested_at = now() where room_id = '${roomId}'`);
+      r = await postReadings(deviceKey, { readings: [] });
+      j = await r.json();
+      assertEquals(j.reset, true);
+    });
+
     await t.step("a disabled device is refused", async () => {
       await sql(`select app_private.set_device_disabled('E2E Room 1', true)`);
       const r = await postReadings(deviceKey, { readings: [] });

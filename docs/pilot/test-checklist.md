@@ -37,14 +37,15 @@ The targets come from the implementation plan; have your adviser confirm them be
 | Check | Date | Result | By |
 | --- | --- | --- | --- |
 | Real readings appear in the dashboard | | | |
-| A wrong device key is refused (LCD shows Key error) | | | |
+| A device is added from the app by scanning its screen | | | |
+| Reset from the app returns the device to its setup code | | | |
 | A pending account cannot open any data | | | |
 | 1-hour Wi-Fi cut loses no readings; LCD keeps working | | | |
 
 ### Phase 4: app and dashboard
 | Check | Date | Result | By |
 | --- | --- | --- | --- |
-| One phone pairs with two sensors | | | |
+| Touching a device screen shows its QR code, and one phone pairs with two devices | | | |
 | Pairings survive an app restart | | | |
 | Walking between the rooms switches the current room without a new scan | | | |
 | Dashboard shows both rooms live and matches their LCDs | | | |

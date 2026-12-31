@@ -122,31 +122,26 @@ select throws_ok($$insert into readings (device_id, room_id, temperature_c, humi
   select id, room_id, 30, 50, 31, now() from devices$$, '42501', null, 'teacher: cannot insert readings');
 select throws_ok(format('select app_private.ingest_readings(%L, %L::jsonb, true, %L)', :'dev_a', '[]', 'x'),
   '42501', null, 'teacher: cannot call the service ingest function');
-select lives_ok(format($$select update_room_settings(%L, 40.5, '07:00', '17:00')$$, :'room_a'),
-  'teacher: changes the limit and hours of a paired room');
-select throws_ok(format($$select update_room_settings(%L, 40, '07:00', '17:00')$$, :'room_b'), '42501', null,
-  'teacher: cannot change an unpaired room');
-select throws_ok(format($$select update_room_settings(%L, 80, '07:00', '17:00')$$, :'room_a'), '22023', null,
-  'teacher: an out-of-range limit is refused');
-select throws_ok(format($$select update_room_settings(%L, 40, '17:00', '07:00')$$, :'room_a'), '22023', null,
-  'teacher: monitoring must end after it starts');
+select throws_ok(format($$select update_room_settings(%L, 40.5, '07:00', '17:00')$$, :'room_a'), '42501', null,
+  'teacher: cannot change alert settings, even of a paired room');
 select throws_ok(format('select review_account(%L, %L)',
   (select id from profiles limit 1), 'approved'), '42501', null, 'teacher: cannot approve accounts');
 select throws_ok($$select register_push_token('ExponentPushToken[abcdefghijklmnop]')$$, '42501', null,
   'teacher: push tokens are for admin phones only');
 reset role;
-select is((select heat_index_limit from rooms where id = :'room_a'), 40.5::numeric, 'limit saved');
-select is((select updated_by from rooms where id = :'room_a'),
-  (select id from profiles where employee_no = 'T-1'), 'the change records who made it');
-
 -- ---------------------------------------------------------------- admin
 select pg_temp.login('00000000-0000-0000-0000-0000000000a1');
 set local role authenticated;
 select is((select count(*)::int from rooms), 2, 'admin: sees every room without pairing');
 select is((select count(*)::int from readings), 2, 'admin: sees every reading');
 select is((select count(*)::int from profiles), 6, 'admin: sees every account');
-select throws_ok(format($$select update_room_settings(%L, 40, '07:00', '17:00')$$, :'room_a'), '42501', null,
-  'admin: cannot change room settings');
+select lives_ok(format($$select update_room_settings(%L, 40.5, '07:00', '17:00')$$, :'room_a'),
+  'admin: changes the limit and hours of a room');
+select throws_ok(format($$select update_room_settings(%L, 80, '07:00', '17:00')$$, :'room_a'), '22023', null,
+  'admin: an out-of-range limit is refused');
+select throws_ok(format($$select update_room_settings(%L, 40, '17:00', '07:00')$$, :'room_a'), '22023', null,
+  'admin: monitoring must end after it starts');
+select is((select heat_index_limit from rooms where id = :'room_a'), 40.5::numeric, 'limit saved');
 select throws_ok(format('select cancel_class(%L)', :'room_a'), '42501', null, 'admin: cannot cancel classes');
 select throws_ok(format('select pair_device(%L)', :'code_a'), '42501', null, 'admin: does not pair');
 select lives_ok(format('select review_account(%L, %L)',

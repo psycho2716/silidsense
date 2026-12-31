@@ -42,7 +42,7 @@ Use the instrument your school requires. If none is prescribed, the questions be
 | C1 | The dashboard shows the condition of every room at a glance. | | | | | |
 | C2 | I received alerts for every room wherever I was. | | | | | |
 | C3 | Approving or rejecting accounts was easy. | | | | | |
-| C4 | The alert log shows how teachers responded. | | | | | |
+| C4 | Adding a device with the app is easy. | | | | | |
 
 ## D. Open questions
 

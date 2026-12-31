@@ -3,8 +3,8 @@
 // Auth: header x-device-key (the device's own key; only its SHA-256 is
 // stored). Body: { firmware, sensor_ok, readings: [...] } (see validate.ts).
 // Saves readings idempotently, mirrors the device's alert state, sends the
-// admin's push alerts and replies with the room's limit, monitoring hours and
-// class status.
+// admin's push alerts and replies with the room's limit, monitoring hours,
+// class status, pairing code and whether the admin asked for a reset.
 import { isWellFormedDeviceKey, parseUpload, sha256Hex, UploadError } from "../_shared/validate.ts";
 import { inList, json, serviceClient } from "../_shared/clients.ts";
 import { notifyAdmins } from "../_shared/notify.ts";
@@ -24,8 +24,9 @@ export async function handle(req: Request, fetchFn: typeof fetch = fetch): Promi
   if (text.length > MAX_BODY_BYTES) return json(413, { error: "too_large" });
 
   const svc = serviceClient(fetchFn);
-  const { data: rows, error: devErr } = await svc.select<{ id: string; disabled: boolean }>(
-    "devices", `select=id,disabled&key_hash=eq.${await sha256Hex(key)}`);
+  const { data: rows, error: devErr } = await svc.select<
+    { id: string; disabled: boolean; pairing_code: string; reset_requested_at: string | null }
+  >("devices", `select=id,disabled,pairing_code,reset_requested_at&key_hash=eq.${await sha256Hex(key)}`);
   const device = rows?.[0];
   if (devErr) {
     console.error("device lookup failed", devErr.code);
@@ -73,6 +74,10 @@ export async function handle(req: Request, fetchFn: typeof fetch = fetch): Promi
     monitor_end: result.monitor_end,
     class_cancelled: result.class_cancelled,
     bluetooth_id: result.bluetooth_id,
+    // Shown as a QR code on the device's screen, for teachers to scan.
+    pairing_code: device.pairing_code,
+    // The admin reset this device in the app: it wipes itself.
+    reset: device.reset_requested_at !== null,
     accepted: result.accepted,
     duplicates: result.duplicates,
     rejected: upload.rejected,

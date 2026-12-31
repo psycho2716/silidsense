@@ -19,12 +19,12 @@ export default function MyRooms() {
       refreshControl={<RefreshControl refreshing={false} onRefresh={t.reload} />}>
       {btOff ? (
         <Card style={{ borderColor: colors.danger }}>
-          <Muted>Bluetooth is off. Turn it on so SilidSense can tell which room you are in and alert you there.</Muted>
+          <Muted>Bluetooth is off. Turn it on to get alerts in your classroom.</Muted>
         </Card>
       ) : null}
       {noPerm ? (
         <Card style={{ borderColor: colors.danger }}>
-          <Muted>Room alerts need the Nearby devices, Location and Notifications permissions.</Muted>
+          <Muted>This phone is not ready to receive alerts yet.</Muted>
           <Button title="Set up this phone" onPress={() => router.push('/setup')} />
         </Card>
       ) : null}
@@ -33,20 +33,20 @@ export default function MyRooms() {
       {!t.loading && t.rooms.length === 0 ? (
         <Card>
           <Title>No rooms yet</Title>
-          <Muted>Scan the QR code on the sensor of each room you teach in. You only need to do this once per room.</Muted>
+          <Muted>In each classroom you teach in, touch the device’s screen and scan the code it shows. You only do this once per room.</Muted>
           <Button title="Add a room" onPress={() => router.push('/add-room')} />
         </Card>
       ) : null}
       {current ? (
         <View style={{ gap: space(2) }}>
-          <Muted>Current room (from Bluetooth)</Muted>
+          <Muted>You are in</Muted>
           <RoomCard room={current} now={t.now} isCurrent liveHeatIndex={t.liveFor(current)?.heatIndexC}
             onPress={() => router.push({ pathname: '/room/[id]', params: { id: current.room_id } })} />
         </View>
       ) : t.rooms.length > 0 ? (
-        <Muted>Not in a paired room right now. Your current room appears here when your phone detects its sensor.</Muted>
+        <Muted>You are not in one of your rooms right now.</Muted>
       ) : null}
-      {others.length > 0 ? <Muted>Other paired rooms (latest saved reading)</Muted> : null}
+      {others.length > 0 ? <Muted>Your rooms</Muted> : null}
       {others.map((r) => (
         <RoomCard key={r.room_id} room={r} now={t.now} onPress={() => router.push({ pathname: '/room/[id]', params: { id: r.room_id } })} />
       ))}

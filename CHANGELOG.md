@@ -4,6 +4,21 @@ Every change to the app gets a new `version` in `app/app.config.ts` and an entry
 "OTA" = delivered as an over-the-air update to installed APKs; "APK" = needs a new build.
 The runtime version (OTA compatibility) changes only with native changes; see CLAUDE.md.
 
+## 1.3.0 (2026-12-31, APK, runtime 1.3.0)
+- **Add device, like a home camera:** scan the code on the device’s screen, choose the Wi-Fi, name the
+  room. No device keys to copy and no hotspot page. Needs the firmware 2.0.0.
+- **No more stickers:** teachers touch the classroom screen to show the pairing QR code.
+- **Reset from the app** (admin only), and **Remove this room**. Nothing on the device screen can reset it.
+- Admin has two tabs, **Devices** (live readings and status of every device) and **Teachers**. Removed: the
+  Alert log tab, the Guide tab, level and building filters, sticker and key screens.
+- Alert temperature and hours are set by the admin (teachers could change them before).
+- Teachers: simpler Phone setup, rooms and alert screens; the action note field is gone, and **Cancel class**
+  appears only when it applies.
+- Native changes: Bluetooth device setup (new `BLUETOOTH_CONNECT` permission). A new APK is required; APKs
+  with runtime 1.0.0 get no more updates.
+- Needs database migration `20261231010000_admin_manages_devices` and the new `readings` function on the
+  live project before the app is installed.
+
 ## 1.2.0 (2026-12-28, OTA update 01a2bc9a, runtime 1.0.0)
 - Admin: new **Devices** tab. Add a room and its device in the app (no SQL editor): the device key is
   shown once (long-press to copy, or in groups of 8 to write down) with the room's QR sticker on screen

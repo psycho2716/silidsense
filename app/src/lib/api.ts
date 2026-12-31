@@ -248,17 +248,22 @@ export async function adminUpdateDevice(deviceId: string, name: string, building
   if (error) fail(error, 'Could not save the changes.');
 }
 
-/** A new device key (board replaced). Returned only this once. */
+/** A new device key, for setting a device up again. Returned only this once. */
 export async function adminRotateDeviceKey(deviceId: string): Promise<string> {
   const { data, error } = await supabase.rpc('admin_rotate_device_key', { p_device_id: deviceId });
-  if (error) fail(error, 'Could not make a new device key.');
+  if (error) fail(error, 'Could not prepare the device.');
   return data as string;
 }
 
-export async function adminRotatePairingCode(deviceId: string): Promise<string> {
-  const { data, error } = await supabase.rpc('admin_rotate_pairing_code', { p_device_id: deviceId });
-  if (error) fail(error, 'Could not make a new QR code.');
-  return data as string;
+/** The device wipes itself on its next upload and shows its setup code. */
+export async function adminResetDevice(deviceId: string) {
+  const { error } = await supabase.rpc('admin_reset_device', { p_device_id: deviceId });
+  if (error) fail(error, 'Could not reset the device.');
+}
+
+export async function adminDeleteDevice(deviceId: string) {
+  const { error } = await supabase.rpc('admin_delete_device', { p_device_id: deviceId });
+  if (error) fail(error, 'Could not remove the device.');
 }
 
 export async function adminSetDeviceDisabled(deviceId: string, disabled: boolean) {

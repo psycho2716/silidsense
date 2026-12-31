@@ -12,6 +12,12 @@ const TABS: { key: AccountStatus; label: string }[] = [
   { key: 'off', label: 'Turned off' },
   { key: 'rejected', label: 'Rejected' },
 ];
+const EMPTY: Record<string, string> = {
+  pending: 'No new requests. Teachers ask for an account from the sign-in screen.',
+  approved: 'No approved teachers yet.',
+  off: 'No accounts are turned off.',
+  rejected: 'No rejected requests.',
+};
 
 export default function Accounts() {
   const [tab, setTab] = useState<AccountStatus>('pending');
@@ -67,8 +73,8 @@ export default function Accounts() {
         data={rows ?? []}
         keyExtractor={(p) => p.id}
         ListHeaderComponent={<View>{error ? <ErrorText>{error}</ErrorText> : null}{rows === null ? <Loading /> : null}
-          {tab === 'pending' ? <Muted>Compare each request with the school’s teacher list before approving.</Muted> : null}</View>}
-        ListEmptyComponent={rows ? <Muted>Nobody here.</Muted> : undefined}
+          {tab === 'pending' ? <Muted>Approve only people on the school’s teacher list.</Muted> : null}</View>}
+        ListEmptyComponent={rows ? <Muted>{EMPTY[tab]}</Muted> : undefined}
         renderItem={({ item: p }) => (
           <Card>
             <Text style={{ fontSize: 17, fontWeight: '700', color: colors.ink }}>{p.full_name}</Text>

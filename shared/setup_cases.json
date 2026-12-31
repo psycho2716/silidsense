@@ -1,0 +1,6 @@
+{
+  "secretHex": "00112233445566778899aabbccddeeff",
+  "nonceHex": "a0a1a2a3a4a5a6a7a8a9aaab",
+  "plain": "{\"t\":\"wifi\",\"ssid\":\"Faculty\",\"pass\":\"pässword 123\"}",
+  "sealedHex": "a0a1a2a3a4a5a6a7a8a9aaab782ef1d5b54da0b96d05ea33b51045d7b51170d34895304433525d1d829e6def55588c4433d417f3b1017d60d980e663208f563f60977ea962dad02b14f050fb44a2adfe"
+}

@@ -1,8 +1,0 @@
-{
-  "name": "silidsense-sticker",
-  "private": true,
-  "type": "module",
-  "description": "Prints the pairing QR sticker for a room",
-  "scripts": { "sticker": "node make-sticker.mjs" },
-  "dependencies": { "qrcode": "1.5.4" }
-}

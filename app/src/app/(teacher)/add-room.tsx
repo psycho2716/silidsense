@@ -27,7 +27,7 @@ export default function AddRoom() {
     setError(null);
     const code = parsePairingQr(data);
     if (!code) {
-      setError('This is not a SilidSense room code.');
+      setError('That is not a room code. Touch the classroom screen and scan the code it shows.');
       setTimeout(() => { handling.current = false; }, 1500);
       return;
     }
@@ -62,8 +62,8 @@ export default function AddRoom() {
     return (
       <Screen>
         <Card>
-          <Title>Scan a room’s QR code</Title>
-          <Muted>The camera is used only to read the pairing code on the sensor.</Muted>
+          <Title>Add your classroom</Title>
+          <Muted>Touch the screen of the classroom’s SilidSense device to show its code, then scan it here.</Muted>
           <Button title="Allow camera" onPress={requestPermission} />
         </Card>
       </Screen>
@@ -74,8 +74,8 @@ export default function AddRoom() {
     <Screen>
       {done ? (
         <Card>
-          <Title>{done} paired</Title>
-          <Muted>Your phone now recognises this room when you are in it. Scan another sticker to add more rooms.</Muted>
+          <Title>{done} added</Title>
+          <Muted>You will be alerted when this room gets too hot while you are in it.</Muted>
           <Button title="Scan another room" kind="secondary" onPress={() => setDone(null)} />
         </Card>
       ) : null}
@@ -83,8 +83,8 @@ export default function AddRoom() {
         <Card>
           <Title>{found.room_name}</Title>
           {found.building ? <Muted>{found.building}</Muted> : null}
-          <Muted>{found.already_paired ? 'You are already paired with this room.' : 'Pair your account with this room?'}</Muted>
-          {!found.already_paired ? <Button title={`Pair with ${found.room_name}`} onPress={confirm} busy={busy} /> : null}
+          <Muted>{found.already_paired ? 'You already added this room.' : 'Get heat alerts for this room?'}</Muted>
+          {!found.already_paired ? <Button title={`Add ${found.room_name}`} onPress={confirm} busy={busy} /> : null}
           <Button title="Cancel" kind="secondary" onPress={() => setFound(null)} />
         </Card>
       ) : null}
@@ -95,7 +95,7 @@ export default function AddRoom() {
             onBarcodeScanned={({ data }) => onScan(data)} />
         </View>
       ) : null}
-      {!found && !done ? <Muted>Point the camera at the QR sticker on the front of the room’s sensor.</Muted> : null}
+      {!found && !done ? <Muted>Touch the classroom device’s screen. Point the camera at the code that appears.</Muted> : null}
     </Screen>
   );
 }

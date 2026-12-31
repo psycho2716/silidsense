@@ -86,7 +86,7 @@ export function Field({ label, secureTextEntry, ...props }: TextInputProps & { l
   );
 }
 
-/** Header button for signing out (used in the admin's All rooms header). */
+/** Header button for signing out. */
 export function HeaderSignOut({ onPress }: { onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Sign out" hitSlop={8} style={s.headerButton}>
