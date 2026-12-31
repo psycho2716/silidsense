@@ -81,7 +81,14 @@ export async function signIn(email: string, password: string) {
   }
 }
 
+// This phone's push token, once registered: removed on sign-out so a signed-out phone gets no alerts.
+let pushToken: string | null = null;
+
 export async function signOut() {
+  if (pushToken) {
+    await supabase.from('push_tokens').delete().eq('expo_token', pushToken);
+    pushToken = null;
+  }
   await supabase.auth.signOut();
 }
 
@@ -225,6 +232,7 @@ export async function reviewAccount(profileId: string, decision: Exclude<Account
 export async function registerPushToken(token: string) {
   const { error } = await supabase.rpc('register_push_token', { p_token: token });
   if (error) fail(error, 'Could not register this phone for alerts.');
+  pushToken = token;
 }
 
 // --------------------------------------------------- devices (admin only)

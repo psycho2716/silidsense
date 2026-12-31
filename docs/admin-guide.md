@@ -38,6 +38,10 @@ A reset reaches a device that is online within a minute. If it cannot connect (n
 
 Open **Teachers → Requests**. Approve only people on the school’s teacher list. **Turn off** (under *Approved*) removes a teacher who has left.
 
+## Sign out
+
+Open the **Account** tab and tap **Sign out**. The phone stops getting heat alerts until you sign in again.
+
 ## Privacy (RA 10173)
 
 Teachers’ names and emails are personal information. Use them only to run this system. The classroom screen never shows names.

@@ -4,6 +4,11 @@ Every change to the app gets a new `version` in `app/app.config.ts` and an entry
 "OTA" = delivered as an over-the-air update to installed APKs; "APK" = needs a new build.
 The runtime version (OTA compatibility) changes only with native changes; see CLAUDE.md.
 
+## 1.6.0 (2026-12-31, APK with 1.5.0's runtime 1.5.0)
+- New **Account** tab for teachers and the admin: who is signed in, **Sign out** (asks first) and the
+  version. Sign out moved there from the bottom of Devices and Phone setup, where it was hard to find.
+- Signing out on the admin's phone stops its heat alerts.
+
 ## 1.5.2 (2026-12-31, APK with 1.5.0's runtime 1.5.0)
 - The admin's Devices tab reloads when you return to it, so a removed or newly added device shows at once
   (found by the emulator test).

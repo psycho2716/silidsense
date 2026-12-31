@@ -8,8 +8,6 @@ import { Button, Card, ErrorText, Loading, Muted, Title } from '@/components/ui'
 import { registerAdminPhone } from '@/hooks/usePush';
 import { useRooms } from '@/hooks/useRooms';
 import { sortRooms, summary } from '@/lib/dashboard';
-import { signOut } from '@/lib/api';
-import { versionLabel } from '@/lib/version';
 
 /** The admin's two questions in one sentence: is anything wrong, and where? */
 function headline(s: { working: number; notWorking: number; openAlerts: number }) {
@@ -68,8 +66,6 @@ export default function Dashboard() {
           <RoomCard key={r.room_id} room={r} now={now} onPress={() => router.push({ pathname: '/room/[id]', params: { id: r.room_id } })} />
         ))}
       </View>
-      <Button title="Sign out" kind="secondary" onPress={signOut} />
-      <Muted style={{ textAlign: 'center', fontSize: 12 }}>{versionLabel()}</Muted>
     </ScrollView>
   );
 }

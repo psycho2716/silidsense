@@ -64,3 +64,7 @@ The admin sets the alert temperature and hours of each room.
 | 33–41 °C | Extreme caution | Hinga | orange |
 | 42–51 °C | Danger | Hinto | red |
 | 52 °C and above | Extreme danger | Hinto | dark red |
+
+## Sign out
+
+Open the **Account** tab and tap **Sign out**. The phone stops getting heat alerts until you sign in again.

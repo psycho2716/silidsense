@@ -25,6 +25,14 @@ def scroll_top():
     time.sleep(1)
 
 
+def sign_out(name):
+    tab("Account")
+    see(r"^Sign out$", name)
+    tap(r"^Sign out$")
+    see(r"^Sign out\?$", name + " asks first")
+    tap(r"(?i)^sign out$")  # the dialog's button (the title ends with "?")
+
+
 def sign_in(email, password, home, name):
     fill(r"^Email$", email)
     fill(r"^Password$", password)
@@ -77,13 +85,12 @@ tab("Add room")
 see(r"^Touch the classroom device", "add a room by scanning the device screen")
 tab("Phone setup")
 see(r"^Get this phone ready$|^This phone is ready$", "phone setup")
-tap(r"^Sign out$", scroll=True)
+sign_out("teacher account")
 
 # The new password works
 see(r"^Classroom heat alerts$", "signed out")
 sign_in("teacher@demo.test", NEW_PASSWORD, TEACHER_HOME, "teacher signs in with the new password")
-tab("Phone setup")
-tap(r"^Sign out$", scroll=True)
+sign_out("teacher account, new password")
 
 # Admin: the devices dashboard
 see(r"^Classroom heat alerts$", "signed out again")
@@ -130,7 +137,6 @@ tab("Teachers")
 see(r"Pat Pending", "teacher request")
 tap(r"^Approve$")
 see(r"^No new requests", "teacher approved")
-tab("Devices")
-tap(r"^Sign out$", scroll=True)
+sign_out("admin account")
 see(r"^Classroom heat alerts$", "admin signed out")
 finish()

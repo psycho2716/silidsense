@@ -1,7 +1,7 @@
 import type { ColorValue } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
-export type IconName = 'rooms' | 'scan' | 'phone' | 'people' | 'eye' | 'eyeOff' | 'signOut' | 'device';
+export type IconName = 'rooms' | 'scan' | 'phone' | 'people' | 'eye' | 'eyeOff' | 'account' | 'device';
 
 /** Small line icons for the tab bars (no icon font needed). */
 export function TabIcon({ name, color, size = 24 }: { name: IconName; color: ColorValue; size?: number }) {
@@ -10,7 +10,7 @@ export function TabIcon({ name, color, size = 24 }: { name: IconName; color: Col
     <Svg width={size} height={size} viewBox="0 0 24 24">
       {name === 'eye' && (<><Path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" {...p} /><Circle cx="12" cy="12" r="3" {...p} /></>)}
       {name === 'eyeOff' && (<><Path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6C3.8 8.5 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6" {...p} /><Path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18" {...p} /></>)}
-      {name === 'signOut' && (<><Path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" {...p} /><Path d="M10 17l-5-5 5-5M5 12h11" {...p} /></>)}
+      {name === 'account' && (<><Circle cx="12" cy="8" r="4" {...p} /><Path d="M4 21a8 8 0 0 1 16 0" {...p} /></>)}
       {name === 'rooms' && (<><Path d="M3 11l9-7 9 7" {...p} /><Path d="M5 10v10h14V10" {...p} /><Path d="M12 13v4" {...p} /></>)}
       {name === 'scan' && (<><Path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" {...p} /><Rect x="8" y="8" width="8" height="8" rx="1" {...p} /></>)}
       {name === 'phone' && (<><Rect x="7" y="2" width="10" height="20" rx="2" {...p} /><Path d="M11 18h2" {...p} /></>)}

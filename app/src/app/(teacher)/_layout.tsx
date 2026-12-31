@@ -9,6 +9,7 @@ export default function TeacherTabs() {
       <Tabs.Screen name="rooms" options={{ title: 'My rooms', tabBarIcon: ({ color }) => <TabIcon name="rooms" color={color} /> }} />
       <Tabs.Screen name="add-room" options={{ title: 'Add room', tabBarIcon: ({ color }) => <TabIcon name="scan" color={color} /> }} />
       <Tabs.Screen name="setup" options={{ title: 'Phone setup', tabBarIcon: ({ color }) => <TabIcon name="phone" color={color} /> }} />
+      <Tabs.Screen name="account" options={{ title: 'Account', tabBarIcon: ({ color }) => <TabIcon name="account" color={color} /> }} />
     </Tabs>
   );
 }

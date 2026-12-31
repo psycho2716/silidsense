@@ -6,9 +6,6 @@ import { colors } from '@/components/theme';
 import { Button, Card, ErrorText, Muted, Row, Screen, Section, Title } from '@/components/ui';
 import { askNotificationPermission } from '@/hooks/usePush';
 import { requestWatchPermissions } from '@/hooks/useRoomWatch';
-import { signOut } from '@/lib/api';
-import { versionLabel } from '@/lib/version';
-import { useSession } from '@/lib/session';
 import { useTeacher } from '@/lib/teacherContext';
 import RoomWatch from '../../../modules/room-watch';
 
@@ -21,7 +18,6 @@ function Check({ ok, label }: { ok: boolean; label: string }) {
 }
 
 export default function Setup() {
-  const { profile } = useSession();
   const t = useTeacher();
   const [error, setError] = useState<string | null>(null);
   const [fg, setFg] = useState(t.status?.foregroundMode ?? false);
@@ -61,11 +57,6 @@ export default function Setup() {
         </Row>
       </Section>
 
-      <Section title="Your account">
-        <Muted>Signed in as {profile?.full_name}{profile?.employee_no ? ` (${profile.employee_no})` : ''}</Muted>
-        <Button title="Sign out" kind="secondary" onPress={async () => { RoomWatch?.reset(); await signOut(); }} />
-        <Muted>{versionLabel()}</Muted>
-      </Section>
     </Screen>
   );
 }
