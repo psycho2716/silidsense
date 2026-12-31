@@ -131,6 +131,6 @@ see(r"Pat Pending", "teacher request")
 tap(r"^Approve$")
 see(r"^No new requests", "teacher approved")
 tab("Devices")
-tap(r"^Sign out$")  # header button
+tap(r"^Sign out$", scroll=True)
 see(r"^Classroom heat alerts$", "admin signed out")
 finish()

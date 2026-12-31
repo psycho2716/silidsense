@@ -4,6 +4,10 @@ Every change to the app gets a new `version` in `app/app.config.ts` and an entry
 "OTA" = delivered as an over-the-air update to installed APKs; "APK" = needs a new build.
 The runtime version (OTA compatibility) changes only with native changes; see CLAUDE.md.
 
+## 1.3.2 (2026-12-31, APK with 1.3.0's runtime 1.3.0)
+- No header bars on any screen. Screen titles are part of the page, **Sign out** is at the bottom of the
+  admin's Devices tab, and going back uses the phone's Back button or gesture.
+
 ## 1.3.1 (2026-12-31, APK with 1.3.0's runtime 1.3.0)
 Fixes from the review of 1.3.0, before it was released:
 - The inside button is pressed just after power-up (the screen says **Starting**); held during power-up it

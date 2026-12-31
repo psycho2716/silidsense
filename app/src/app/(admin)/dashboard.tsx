@@ -8,6 +8,7 @@ import { Button, Card, ErrorText, Loading, Muted, Row, Title } from '@/component
 import { registerAdminPhone } from '@/hooks/usePush';
 import { useRooms } from '@/hooks/useRooms';
 import { sortRooms, summary } from '@/lib/dashboard';
+import { signOut } from '@/lib/api';
 import { versionLabel } from '@/lib/version';
 
 function Count({ n, label, color }: { n: number; label: string; color: string }) {
@@ -61,6 +62,7 @@ export default function Dashboard() {
       {sortRooms(rooms, now).map((r) => (
         <RoomCard key={r.room_id} room={r} now={now} onPress={() => router.push({ pathname: '/room/[id]', params: { id: r.room_id } })} />
       ))}
+      <Button title="Sign out" kind="secondary" onPress={signOut} />
       <Muted style={{ textAlign: 'center', fontSize: 12 }}>{versionLabel()}</Muted>
     </ScrollView>
   );

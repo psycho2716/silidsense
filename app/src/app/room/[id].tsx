@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert as RNAlert, Text, View } from 'react-native';
 
@@ -55,7 +55,7 @@ export default function RoomPage() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: room.name }} />
+      <Title>{room.name}</Title>
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
           <Muted>{room.building || ' '}</Muted>

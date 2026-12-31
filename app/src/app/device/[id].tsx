@@ -1,6 +1,6 @@
 // One device: how it is doing, its room's alert settings, and reset/remove.
 // Only the admin can reset or remove a device.
-import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Alert as RNAlert, Pressable, Text, View } from 'react-native';
 
@@ -88,7 +88,7 @@ export default function DeviceDetail() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: d.name }} />
+      <Title>{d.name}</Title>
       <Card>
         <Title>{STATUS_TEXT[st]}</Title>
         <Muted>{STATUS_HELP[st]}</Muted>

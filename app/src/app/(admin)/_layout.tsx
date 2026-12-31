@@ -2,13 +2,11 @@ import { Tabs } from 'expo-router';
 
 import { TabIcon } from '@/components/TabIcon';
 import { colors } from '@/components/theme';
-import { HeaderSignOut } from '@/components/ui';
-import { signOut } from '@/lib/api';
 
 export default function AdminTabs() {
   return (
-    <Tabs screenOptions={{ tabBarActiveTintColor: colors.primary, headerStyle: { backgroundColor: colors.bg }, sceneStyle: { backgroundColor: colors.bg } }}>
-      <Tabs.Screen name="dashboard" options={{ title: 'Devices', headerRight: () => <HeaderSignOut onPress={signOut} />, tabBarIcon: ({ color }) => <TabIcon name="device" color={color} /> }} />
+    <Tabs screenOptions={{ tabBarActiveTintColor: colors.primary, headerShown: false, sceneStyle: { backgroundColor: colors.bg } }}>
+      <Tabs.Screen name="dashboard" options={{ title: 'Devices', tabBarIcon: ({ color }) => <TabIcon name="device" color={color} /> }} />
       <Tabs.Screen name="accounts" options={{ title: 'Teachers', tabBarIcon: ({ color }) => <TabIcon name="people" color={color} /> }} />
     </Tabs>
   );

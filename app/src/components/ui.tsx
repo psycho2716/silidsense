@@ -6,11 +6,10 @@ import { levelFor } from '@/lib/heatIndex';
 import { TabIcon } from './TabIcon';
 import { colors, radius, space } from './theme';
 
-// topInset: for a screen without a header, keep its content below the status bar.
-export function Screen({ children, scroll = true, padded = true, topInset = false }: { children: ReactNode; scroll?: boolean; padded?: boolean; topInset?: boolean }) {
+export function Screen({ children, scroll = true, padded = true }: { children: ReactNode; scroll?: boolean; padded?: boolean }) {
   const inner = <View style={[padded && { padding: space(4) }, { gap: space(4) }]}>{children}</View>;
   return (
-    <SafeAreaView style={s.screen} edges={topInset ? ['top', 'left', 'right', 'bottom'] : ['left', 'right', 'bottom']}>
+    <SafeAreaView style={s.screen} edges={['left', 'right', 'bottom']}>
       {scroll ? <ScrollView keyboardShouldPersistTaps="handled">{inner}</ScrollView> : inner}
     </SafeAreaView>
   );
@@ -86,16 +85,6 @@ export function Field({ label, secureTextEntry, ...props }: TextInputProps & { l
   );
 }
 
-/** Header button for signing out. */
-export function HeaderSignOut({ onPress }: { onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Sign out" hitSlop={8} style={s.headerButton}>
-      <TabIcon name="signOut" color={colors.primary} size={20} />
-      <Text style={s.headerButtonText}>Sign out</Text>
-    </Pressable>
-  );
-}
-
 export function ErrorText({ children }: { children: ReactNode }) {
   if (!children) return null;
   return <Text style={s.error} accessibilityLiveRegion="polite">{children}</Text>;
@@ -140,8 +129,6 @@ export const s = StyleSheet.create({
   passwordBox: { flexDirection: 'row', alignItems: 'center', minHeight: 48, borderRadius: radius, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
   passwordInput: { flex: 1, minHeight: 48, paddingHorizontal: space(3), fontSize: 16, color: colors.ink },
   eye: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  headerButton: { flexDirection: 'row', alignItems: 'center', gap: space(1), minHeight: 48, paddingHorizontal: space(4) },
-  headerButtonText: { color: colors.primary, fontWeight: '700', fontSize: 15 },
   input: { minHeight: 48, borderRadius: radius, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, paddingHorizontal: space(3), fontSize: 16, color: colors.ink },
   error: { color: colors.danger, fontSize: 14, fontWeight: '600' },
   badge: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: space(3), paddingVertical: space(1) },

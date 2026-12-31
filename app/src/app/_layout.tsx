@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors } from '@/components/theme';
 import { Loading } from '@/components/ui';
@@ -11,33 +11,35 @@ import { TeacherProvider } from '@/lib/teacherContext';
 function RootNav() {
   const { loading, session, profile } = useSession();
   useNotificationTaps();
+  const insets = useSafeAreaInsets();
   if (loading) return <Loading />;
   const approved = !!session && profile?.status === 'approved';
   const teacher = approved && profile?.role === 'teacher';
   const admin = approved && profile?.role === 'admin';
   return (
     <TeacherProvider enabled={teacher}>
-    <Stack screenOptions={{ headerStyle: { backgroundColor: colors.bg }, headerTintColor: colors.ink, contentStyle: { backgroundColor: colors.bg } }}>
-      <Stack.Screen name="index" options={{ headerShown: false }} />
+    {/* No header bars: each screen starts below the status bar and names itself. */}
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg, paddingTop: insets.top } }}>
+      <Stack.Screen name="index" />
       <Stack.Protected guard={!session}>
-        <Stack.Screen name="sign-in" options={{ headerShown: false }} />
-        <Stack.Screen name="register" options={{ title: 'Request an account' }} />
-        <Stack.Screen name="forgot-password" options={{ title: 'Reset password' }} />
+        <Stack.Screen name="sign-in" />
+        <Stack.Screen name="register" />
+        <Stack.Screen name="forgot-password" />
       </Stack.Protected>
       <Stack.Protected guard={!!session && !approved}>
-        <Stack.Screen name="account-status" options={{ title: 'Your account' }} />
+        <Stack.Screen name="account-status" />
       </Stack.Protected>
       <Stack.Protected guard={teacher}>
-        <Stack.Screen name="(teacher)" options={{ headerShown: false }} />
-        <Stack.Screen name="alert" options={{ title: 'Heat alert' }} />
+        <Stack.Screen name="(teacher)" />
+        <Stack.Screen name="alert" />
       </Stack.Protected>
       <Stack.Protected guard={admin}>
-        <Stack.Screen name="(admin)" options={{ headerShown: false }} />
-        <Stack.Screen name="device/setup" options={{ title: 'Add device' }} />
-        <Stack.Screen name="device/[id]" options={{ title: 'Device' }} />
+        <Stack.Screen name="(admin)" />
+        <Stack.Screen name="device/setup" />
+        <Stack.Screen name="device/[id]" />
       </Stack.Protected>
       <Stack.Protected guard={approved}>
-        <Stack.Screen name="room/[id]" options={{ title: 'Room' }} />
+        <Stack.Screen name="room/[id]" />
       </Stack.Protected>
     </Stack>
     </TeacherProvider>

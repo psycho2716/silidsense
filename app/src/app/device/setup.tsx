@@ -3,7 +3,7 @@
 // to the device by Bluetooth; everything sent is encrypted with the secret in
 // the code.
 import { CameraView } from 'expo-camera';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PermissionsAndroid, Platform, Pressable, Text, View } from 'react-native';
 
@@ -203,8 +203,6 @@ export default function DeviceSetup() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: deviceId ? 'Set up again' : 'Add device' }} />
-
       {step === 'scan' ? (
         <>
           <Title>1. Scan the code on the device</Title>

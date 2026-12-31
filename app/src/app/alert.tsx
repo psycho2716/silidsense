@@ -1,7 +1,7 @@
 // The teacher's response to a heat alert: say you are handling it, or cancel
 // the current class at the Danger level. Opened from the Bluetooth
 // notification (silidsense://alert?room=<id>&n=<alert number>).
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert as RNAlert } from 'react-native';
 
@@ -101,7 +101,7 @@ export default function AlertScreen() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: `${room.name} heat alert` }} />
+      <Title>Heat alert</Title>
       <Card style={{ borderColor: colors.danger, borderWidth: 2 }}>
         <Title>{room.name}</Title>
         <HeatNumber value={hi} />
