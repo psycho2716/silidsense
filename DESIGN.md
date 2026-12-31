@@ -81,7 +81,7 @@ The arch with its step also reads a little like an alert bell, which suits a hea
 | `assets/favicon.png` | 48 | web preview only |
 | `assets/brand/silidsense-mono.svg` | vector | one-colour mark for print, stickers |
 | `assets/brand/silidsense-lockup.svg` / `.png` | 1200 × 320 | mark + wordmark for documents and slides |
-| `assets/brand/email-header.png` | 1200 × 240 (shown at 600 × 120) | email header; also served from the Storage bucket `brand` for the emails |
+| `assets/brand/email-header.png` | 1200 × 240 (shown at 600 × 120) | email header; served to the emails from the Storage bucket `brand` as `email-header-blue.png` |
 
 `assets/brand/concepts/` keeps the rejected concepts (A house, B first door, C window) for the record.
 
@@ -101,4 +101,4 @@ update does not change them.
 `supabase/templates/make.mjs` builds the Auth emails from one layout: paper background `#F3F7F8`,
 the email header, a white card (16 px radius) with a 22 px bold title, 16 px body text `#2F4650`,
 one blue button or a dashed-border code box, and a small grey footer with the RA 10173 note.
-If the header image changes, re-upload it to `brand/email-header.png` (Storage) as well.
+If the header image changes, upload it to the `brand` bucket under a new name and update `HEADER` in `make.mjs`, so cached copies are not shown.
