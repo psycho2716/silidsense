@@ -9,7 +9,7 @@
 // Touch the screen to show the QR code a teacher scans to pair; touch again
 // (or wait a minute) to go back to the heat index.
 //
-// A new device (or one powered up with the BOOT button held) is in setup
+// A new device (or one whose BOOT button is pressed just after power-up) is in setup
 // mode: it shows a QR code, and the admin sets it up from the app over
 // Bluetooth (see lib/silid_core/src/setup_protocol.h).
 //
@@ -48,7 +48,8 @@ using namespace silid;
 namespace {
 constexpr int kPinSda = 21;
 constexpr int kPinScl = 22;
-constexpr int kPinSetupButton = 0;  // BOOT button: hold at power-up for setup
+constexpr int kPinSetupButton = 0;  // BOOT button: press just after power-up for setup
+constexpr uint32_t kSetupButtonWaitMs = 5000;
 constexpr uint32_t kReadingIntervalMs = 30 * 1000;
 constexpr uint32_t kWatchdogSec = 120;
 constexpr uint32_t kSetupTimeoutMs = 10 * 60 * 1000;  // for a device set up before
@@ -68,6 +69,7 @@ struct Config {
   String pairingCode;
   String ssid;
   String wifiPass;
+  bool setupDone = false;  // the server has answered since the last setup
   float limitC = 42.0f;
   int monitorStartMin = 6 * 60;
   int monitorEndMin = 18 * 60;
@@ -104,6 +106,7 @@ void loadConfig() {
   cfg.pairingCode = prefs.getString("pair", "");
   cfg.ssid = prefs.getString("ssid", "");
   cfg.wifiPass = prefs.getString("wifi_pw", "");
+  cfg.setupDone = prefs.getBool("setup_ok", false);
   cfg.limitC = prefs.getFloat("limit", 42.0f);
   cfg.monitorStartMin = prefs.getInt("mon_s", 6 * 60);
   cfg.monitorEndMin = prefs.getInt("mon_e", 18 * 60);
@@ -136,6 +139,13 @@ void saveServerConfig() {
   prefs.putInt("mon_s", cfg.monitorStartMin);
   prefs.putInt("mon_e", cfg.monitorEndMin);
   prefs.putBool("cancel", classCancelled);
+  prefs.end();
+}
+
+void markSetupDone(bool done) {
+  cfg.setupDone = done;
+  prefs.begin("silid", false);
+  prefs.putBool("setup_ok", done);
   prefs.end();
 }
 
@@ -441,7 +451,8 @@ bool postBatch(bool sensorOk) {
   bool ok = false;
   if (code == 200) {
     JsonDocument reply;
-    if (!deserializeJson(reply, http.getStream())) applyServerReply(reply);
+    // getString() also undoes chunked encoding, which the raw stream would not.
+    if (!deserializeJson(reply, http.getString())) applyServerReply(reply);
     buffer.dropOldest(n);
     keyRejected = false;
     ok = true;
@@ -595,12 +606,14 @@ bool handleSetupMessage(const std::string& message) {
     prefs.putString("api_url", url);
     prefs.end();
     saveServerConfig();
+    markSetupDone(false);  // until the server answers, a restart comes back here
     setupLine("Contacting the server...");
     if (!postBatch(true)) {
       setupLine("Server not reached. Check the app.");
       notifyApp(SetupCode::ServerFailed);
       return false;
     }
+    markSetupDone(true);
     setupLine("Ready. Restarting...");
     notifyApp(SetupCode::Online);
     return true;
@@ -614,7 +627,7 @@ bool handleSetupMessage(const std::string& message) {
 void runSetupMode() {
   char suffix[5];
   snprintf(suffix, sizeof suffix, "%04X", static_cast<unsigned>((ESP.getEfuseMac() >> 32) & 0xFFFF));
-  const bool setUpBefore = !cfg.deviceKey.isEmpty() && !cfg.ssid.isEmpty();
+  const bool setUpBefore = cfg.setupDone;
 
   WiFi.mode(WIFI_STA);
   NimBLEDevice::init(setupDeviceName(suffix));
@@ -723,6 +736,19 @@ void readAndProcess() {
 }
 }  // namespace
 
+bool buttonPressedAtStart() {
+  tft.setTextColor(TFT_WHITE, TFT_BLACK);
+  tft.drawString("Starting...", 10, 100, 4);
+  tft.drawString("Admin: press the inside button now to set up again", 10, 140, 2);
+  const uint32_t start = millis();
+  while (millis() - start < kSetupButtonWaitMs) {
+    if (digitalRead(kPinSetupButton) == LOW) return true;
+    delay(20);
+  }
+  tft.fillScreen(TFT_BLACK);
+  return false;
+}
+
 void setup() {
   Serial.begin(115200);
   pinMode(kPinSetupButton, INPUT_PULLUP);
@@ -740,12 +766,11 @@ void setup() {
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
 
-  // Setup mode only on a new device, or when the BOOT button is held while the
-  // device powers up (inside the box). A Wi-Fi drop never opens it, so
-  // nobody in the classroom can take the device over.
-  delay(1000);  // time to press BOOT after plugging in (held during reset it flashes instead)
-  const bool buttonHeld = digitalRead(kPinSetupButton) == LOW;
-  if (cfg.deviceKey.isEmpty() || cfg.ssid.isEmpty() || buttonHeld) {
+  // Setup mode on a new or reset device, until a setup has reached the server,
+  // or when the button inside the box is pressed just after power-up (held
+  // during power-up it starts the flashing bootloader instead). A Wi-Fi drop
+  // never opens it, so nobody in the classroom can take the device over.
+  if (cfg.deviceKey.isEmpty() || cfg.ssid.isEmpty() || !cfg.setupDone || buttonPressedAtStart()) {
     runSetupMode();
   }
   WiFi.begin(cfg.ssid.c_str(), cfg.wifiPass.c_str());

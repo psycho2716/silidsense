@@ -9,7 +9,7 @@ import { PermissionsAndroid, Platform, Pressable, Text, View } from 'react-nativ
 
 import { colors, radius, space } from '@/components/theme';
 import { Button, Card, ErrorText, Field, Loading, Muted, Screen, Title } from '@/components/ui';
-import { adminAddRoom, adminRotateDeviceKey } from '@/lib/api';
+import { adminAddRoom, adminDevices, adminRotateDeviceKey } from '@/lib/api';
 import { checkRoomForm, DEFAULT_SIGNAL_LIMIT } from '@/lib/devices';
 import { keyMessage, parseSetupQr, scanMessage, SETUP_CODE, wifiMessage, wifiProblem, type SetupTarget } from '@/lib/provision';
 import { SUPABASE_URL } from '@/lib/supabase';
@@ -23,7 +23,8 @@ const ANSWER_MS = 45_000;
 async function askPermissions(): Promise<boolean> {
   if (Platform.OS !== 'android') return false;
   const P = PermissionsAndroid.PERMISSIONS;
-  const wanted: (typeof P)[keyof typeof P][] = [P.CAMERA, P.ACCESS_FINE_LOCATION];
+  // Android 12 ignores a request for precise location without approximate.
+  const wanted: (typeof P)[keyof typeof P][] = [P.CAMERA, P.ACCESS_FINE_LOCATION, P.ACCESS_COARSE_LOCATION];
   if (Number(Platform.Version) >= 31) wanted.push(P.BLUETOOTH_SCAN, P.BLUETOOTH_CONNECT);
   const res = await PermissionsAndroid.requestMultiple(wanted);
   return Object.values(res).every((r) => r === 'granted');
@@ -41,6 +42,10 @@ export default function DeviceSetup() {
   const [pass, setPass] = useState('');
   const [room, setRoom] = useState('');
   const [building, setBuilding] = useState('');
+  // After a failure the camera waits for a tap, so the message can be read.
+  const [failed, setFailed] = useState(false);
+  // A room with the typed name that already exists (its device was reset or replaced).
+  const [existing, setExisting] = useState<{ deviceId: string; name: string } | null>(null);
   const handled = useRef(false);
   const found = useRef<string[]>([]);
   // Kept across retries, so trying again never registers the same room twice.
@@ -56,6 +61,7 @@ export default function DeviceSetup() {
     RoomWatch?.setupClose();
     handled.current = false;
     setError(why);
+    setFailed(!!why);
     setStep('scan');
   }, []);
 
@@ -85,6 +91,7 @@ export default function DeviceSetup() {
         } else {
           setStep((s) => (s === 'done' ? s : 'scan'));
           handled.current = false;
+          setFailed(true);
           setError((old) => old ?? 'The connection to the device was lost. Scan its code again.');
         }
         return;
@@ -162,10 +169,34 @@ export default function DeviceSetup() {
         setRegistered(true);
       } catch (e: any) {
         setError(e.message);
+        if (/already exists/i.test(e.message)) {
+          const same = await adminDevices()
+            .then((list) => list.find((d) => d.name.trim().toLowerCase() === room.trim().toLowerCase()))
+            .catch(() => undefined);
+          setExisting(same ? { deviceId: same.device_id, name: same.name } : null);
+        }
         return setStep('room');
       }
     }
     await sendKey();
+  };
+
+  const useExisting = () => {
+    if (!existing) return;
+    registered.current = { deviceId: existing.deviceId, key: null };
+    setRegistered(true);
+    setExisting(null);
+    sendKey();
+  };
+
+  /** Back to the Wi-Fi list, for a network with no internet. */
+  const otherWifi = () => {
+    setError(null);
+    setPass('');
+    setSsid('');
+    found.current = [];
+    setStep('connecting');
+    if (!RoomWatch?.setupSend(scanMessage())) restart('The connection to the device was lost. Scan its code again.');
   };
 
   const roomName = existingName || room.trim();
@@ -184,13 +215,15 @@ export default function DeviceSetup() {
               <Muted>Allow Camera, Nearby devices and Location so the app can find the device.</Muted>
               <Button title="Allow" onPress={() => askPermissions().then(setAllowed)} />
             </Card>
+          ) : failed ? (
+            <Button title="Scan again" onPress={() => { setFailed(false); setError(null); }} />
           ) : allowed ? (
             <View style={{ height: 320, borderRadius: radius, overflow: 'hidden' }}>
               <CameraView style={{ flex: 1 }} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
                 onBarcodeScanned={({ data }) => onScan(data)} />
             </View>
           ) : <Loading />}
-          <Muted>No setup code on the screen? On the device’s page in this app, tap “Reset device”. A device that is offline: hold the button inside its box while plugging it in.</Muted>
+          <Muted>No setup code on the screen? On the device’s page in this app, tap “Reset device”. A device that is offline: plug it in and press the button inside its box while the screen says Starting.</Muted>
         </>
       ) : null}
 
@@ -230,7 +263,11 @@ export default function DeviceSetup() {
             </>
           )}
           <ErrorText>{error}</ErrorText>
+          {existing && !isRegistered ? (
+            <Button title={`This is ${existing.name} again`} onPress={useExisting} />
+          ) : null}
           <Button title={isRegistered ? 'Try again' : 'Finish setup'} onPress={saveRoom} />
+          <Button title="Choose another Wi-Fi" kind="secondary" onPress={otherWifi} />
         </>
       ) : null}
 

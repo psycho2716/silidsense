@@ -100,8 +100,11 @@ select ok((select reset_requested_at is null from admin_devices() where device_i
 select admin_delete_device(:'dev_a');
 select is((select count(*)::int from rooms where id = :'room_a'), 0, 'admin: removing a device removes its room');
 select throws_ok(format('select admin_delete_device(%L)', :'dev_a'), 'P0002', null, 'admin: an unknown device is reported');
+select throws_ok('select 1 from retired_device_keys', '42501', null, 'the app cannot read removed keys');
 reset role;
 select is((select count(*)::int from pairings where device_id = :'dev_a'), 0, 'and its pairings');
+select is((select count(*)::int from retired_device_keys
+  where key_hash = encode(extensions.digest(:'key_a3', 'sha256'), 'hex')), 1, 'its key is kept, to tell the device to reset');
 
 select * from finish();
 rollback;

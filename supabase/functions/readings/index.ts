@@ -32,6 +32,14 @@ export async function handle(req: Request, fetchFn: typeof fetch = fetch): Promi
     console.error("device lookup failed", devErr.code);
     return json(500, { error: "server_error" });
   }
+  if (!device) {
+    // A removed room: tell its device to reset and show the setup code.
+    const { data: retired } = await svc.select<{ key_hash: string }>(
+      "retired_device_keys",
+      `select=key_hash&key_hash=eq.${await sha256Hex(key)}`,
+    );
+    if (retired?.length) return json(200, { reset: true });
+  }
   if (!device || device.disabled) return json(401, { error: "invalid_device_key" });
 
   let upload;

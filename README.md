@@ -134,7 +134,7 @@ The device trusts only the Google Trust Services and ISRG roots (`firmware/src/r
 - [ ] Two phone brands detect the device with the app closed and the screen off (Phone setup → Allow…; if not, set battery to Unrestricted or turn on "Keep a Watching rooms notification").
 - [ ] Touch the screen: the QR code appears, and a phone pairs from it ≥ 19/20 within 10 s in bright and dim light; an invalid code is refused.
 - [ ] Add a device from the app (scan, Wi-Fi, room name) on 3 boards; a wrong Wi-Fi password can be corrected without starting over.
-- [ ] Reset from the app: an online device shows its setup code within 1 min; an offline one resets when it reconnects; holding the button inside the box at power-up also opens setup.
+- [ ] Reset from the app: an online device shows its setup code within 1 min; an offline one resets when it reconnects; pressing the button inside the box just after power-up also opens setup; a removed room’s device resets itself.
 - [ ] Walking between paired rooms (30 walks, phone in pocket/bag): correct room within 1 min in ≥ 27.
 - [ ] Right teacher: only the teacher in the room is notified in ≥ 18/20; unpaired phone gets nothing.
 - [ ] Alert speed ≤ 90 s in ≥ 19/20 (lower the room's limit or gently warm the sensor; never heat an occupied room).

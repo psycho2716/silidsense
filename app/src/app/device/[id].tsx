@@ -149,7 +149,7 @@ export default function DeviceDetail() {
         ) : null}
         <Button title="Remove this room" kind="danger" busy={busy === 'remove'}
           onPress={() => confirm(`Remove ${d.name}?`,
-            'Deletes the room, its history and teachers’ pairings. To use the device elsewhere, reset it first and wait for it to restart.',
+            'Deletes the room, its history and teachers’ pairings. Its device resets itself when it next connects.',
             'Remove', async () => {
               setBusy('remove');
               try {

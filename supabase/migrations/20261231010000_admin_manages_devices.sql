@@ -79,6 +79,17 @@ revoke all on function app_private.clear_reset_on_new_key() from public, anon, a
 create trigger devices_clear_reset before update on public.devices
   for each row execute function app_private.clear_reset_on_new_key();
 
+-- Keys of removed devices. A device still using one is told to reset, so a
+-- removed device returns to its setup code on its own. No policies: only the
+-- readings function (service role) and admin_delete_device see it.
+create table public.retired_device_keys (
+  key_hash text primary key,
+  retired_at timestamptz not null default now()
+);
+alter table public.retired_device_keys enable row level security;
+revoke all on public.retired_device_keys from anon, authenticated;
+grant select on public.retired_device_keys to service_role;
+
 -- Removes the room with its device, readings, alerts and pairings.
 create function public.admin_delete_device(p_device_id uuid)
 returns void language plpgsql security definer set search_path = '' as $$
@@ -86,6 +97,9 @@ begin
   if not app_private.is_admin() then
     raise exception 'Only an admin can manage devices' using errcode = '42501';
   end if;
+  insert into public.retired_device_keys (key_hash)
+    select key_hash from public.devices where id = p_device_id
+    on conflict do nothing;
   delete from public.rooms r using public.devices d where d.id = p_device_id and r.id = d.room_id;
   if not found then raise exception 'Device not found' using errcode = 'P0002'; end if;
 end $$;

@@ -41,7 +41,7 @@ export const STATUS_TEXT: Record<DeviceStatus, string> = {
 /** What the admin should do about it. */
 export const STATUS_HELP: Record<DeviceStatus, string> = {
   disabled: 'Its readings are ignored until you turn it on again.',
-  resetting: 'Within a minute the device restarts and shows a setup code. Then tap “Set up again”. If it is offline, hold the button inside its box while plugging it in.',
+  resetting: 'Within a minute the device restarts and shows a setup code. Then tap “Set up again”. If it is offline, plug it in and press the button inside its box while the screen says Starting.',
   waiting: 'Plug it in. When its screen shows a setup code, tap “Set up again”.',
   offline: 'Check that it is plugged in and that the school Wi-Fi is working.',
   sensor: 'The device is connected but cannot read the temperature. Check the sensor cable.',

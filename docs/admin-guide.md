@@ -32,7 +32,7 @@ The top shows how many devices are working, how many are not, and the open heat 
 | Sensor problem | Check the sensor cable. |
 | Not set up yet / Reset | Plug it in and tap **Set up**. |
 
-A reset reaches a device that is online within a minute. If it cannot connect (new Wi-Fi password, for example), hold the button inside its box while plugging it in; the setup code appears.
+A reset reaches a device that is online within a minute. If it cannot connect (new Wi-Fi password, for example), plug it in and press the button inside its box while the screen says **Starting**; the setup code appears.
 
 ## Approve faculty
 

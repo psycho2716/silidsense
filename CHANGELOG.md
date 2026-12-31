@@ -4,6 +4,16 @@ Every change to the app gets a new `version` in `app/app.config.ts` and an entry
 "OTA" = delivered as an over-the-air update to installed APKs; "APK" = needs a new build.
 The runtime version (OTA compatibility) changes only with native changes; see CLAUDE.md.
 
+## 1.3.1 (2026-12-31, APK with 1.3.0's runtime 1.3.0)
+Fixes from the review of 1.3.0, before it was released:
+- The inside button is pressed just after power-up (the screen says **Starting**); held during power-up it
+  only starts flashing mode.
+- A setup that never reaches the server keeps the device in setup mode, and the app offers **Choose another
+  Wi-Fi**.
+- A removed room's device now resets itself. A reset or replaced device can be given its old room again.
+- The device reads chunked server replies; setup errors stay until **Scan again**; location permission is
+  asked together with approximate location.
+
 ## 1.3.0 (2026-12-31, APK, runtime 1.3.0)
 - **Add device, like a home camera:** scan the code on the device’s screen, choose the Wi-Fi, name the
   room. No device keys to copy and no hotspot page. Needs the firmware 2.0.0.

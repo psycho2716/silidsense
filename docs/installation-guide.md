@@ -54,7 +54,7 @@ The LCD's own MISO (SDO) and T_IRQ stay unconnected.
 3. The screen restarts and shows the room, the heat index and **Wi-Fi OK**.
 4. Touch the screen: the pairing QR code appears. Touch again to go back.
 
-To set a device up again, tap **Reset device** on its page in the app. If it cannot connect, hold the **BOOT** button while plugging it in (keep the button inside the box, out of students’ reach).
+To set a device up again, tap **Reset device** on its page in the app. If it cannot connect, plug it in and press the **BOOT** button while the screen says **Starting** (keep the button inside the box, out of students’ reach).
 
 ## Mounting
 

@@ -254,6 +254,16 @@ Deno.test({
       await r.body?.cancel();
     });
 
+    await t.step("the device of a removed room is told to reset", async () => {
+      await sql(`insert into public.retired_device_keys (key_hash)
+        select d.key_hash from public.devices d join public.rooms r on r.id = d.room_id where r.name = 'E2E Room 1';
+        delete from public.rooms where name = 'E2E Room 1';`);
+      const r = await postReadings(deviceKey, { readings: [] });
+      assertEquals(r.status, 200);
+      assertEquals(await r.json(), { reset: true });
+      await sql(`delete from public.retired_device_keys`);
+    });
+
     await sql(`delete from auth.users where email like '%@e2e.test'; delete from public.rooms where name like 'E2E %';`);
     await mock.shutdown();
   },
