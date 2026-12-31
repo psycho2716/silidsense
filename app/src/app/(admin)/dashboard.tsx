@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 
 import { RoomCard } from '@/components/RoomCard';
@@ -28,6 +28,8 @@ function headline(s: { working: number; notWorking: number; openAlerts: number }
 export default function Dashboard() {
   const { rooms, loading, error, now, reload } = useRooms(true);
   const [push, setPush] = useState<string | null>(null);
+  // Coming back from adding or removing a device: show it at once, not at the next refresh.
+  useFocusEffect(useCallback(() => { reload(); }, [reload]));
 
   // Register this phone for push alerts about every room.
   const register = () => registerAdminPhone().then(() => setPush(null)).catch((e) => setPush(e.message));

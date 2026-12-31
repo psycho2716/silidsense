@@ -4,6 +4,10 @@ Every change to the app gets a new `version` in `app/app.config.ts` and an entry
 "OTA" = delivered as an over-the-air update to installed APKs; "APK" = needs a new build.
 The runtime version (OTA compatibility) changes only with native changes; see CLAUDE.md.
 
+## 1.5.2 (2026-12-31, APK with 1.5.0's runtime 1.5.0)
+- The admin's Devices tab reloads when you return to it, so a removed or newly added device shows at once
+  (found by the emulator test).
+
 ## 1.5.1 (2026-12-31, APK with 1.5.0's runtime 1.5.0)
 - A back button and title at the top of every screen you open from another one.
 - The keyboard no longer covers the field being typed in; the "Alert at" label stays on screen for high
