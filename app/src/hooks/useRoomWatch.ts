@@ -15,7 +15,7 @@ export async function requestWatchPermissions(): Promise<{ granted: boolean; mis
   if (Platform.OS !== 'android') return { granted: false, missing: ['Android'] };
   const P = PermissionsAndroid.PERMISSIONS;
   const v = Number(Platform.Version);
-  const wanted: string[] = [P.ACCESS_FINE_LOCATION];
+  const wanted: string[] = [P.ACCESS_FINE_LOCATION, P.ACCESS_COARSE_LOCATION];
   if (v >= 31) wanted.push(P.BLUETOOTH_SCAN);
   if (v >= 33) wanted.push(P.POST_NOTIFICATIONS);
   const res = await PermissionsAndroid.requestMultiple(wanted as any);

@@ -119,4 +119,17 @@ class SharedCasesTest {
     assertEquals("Room 204: heat alert", title)
     assertEquals("Room 204 heat index is 42.3 °C, limit 42 °C", body)
   }
+
+  @Test
+  fun setupMessages() {
+    val v = shared("setup_cases.json")
+    val secret = SetupProtocol.hex(v.getString("secretHex"))!!
+    val sealed = SetupProtocol.seal(secret, v.getString("plain").toByteArray(), SetupProtocol.hex(v.getString("nonceHex"))!!)
+    assertEquals(v.getString("sealedHex"), sealed.joinToString("") { "%02x".format(it) })
+    val frames = SetupProtocol.frames(sealed, 20)
+    assertEquals(true, frames.all { it.size <= 20 })
+    assertEquals(List(frames.size - 1) { 1 } + 0, frames.map { it[0].toInt() })
+    assertEquals(sealed.toList(), frames.flatMap { it.drop(1) })
+    assertNull(SetupProtocol.hex("xyz"))
+  }
 }

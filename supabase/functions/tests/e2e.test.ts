@@ -236,11 +236,32 @@ Deno.test({
       }
     });
 
+    await t.step("the reply carries the pairing code for the screen, and a reset asked for in the app", async () => {
+      let r = await postReadings(deviceKey, { readings: [] });
+      let j = await r.json();
+      assertEquals(j.pairing_code, pairingCode);
+      assertEquals(j.reset, false);
+      await sql(`update public.devices set reset_requested_at = now() where room_id = '${roomId}'`);
+      r = await postReadings(deviceKey, { readings: [] });
+      j = await r.json();
+      assertEquals(j.reset, true);
+    });
+
     await t.step("a disabled device is refused", async () => {
       await sql(`select app_private.set_device_disabled('E2E Room 1', true)`);
       const r = await postReadings(deviceKey, { readings: [] });
       assertEquals(r.status, 401);
       await r.body?.cancel();
+    });
+
+    await t.step("the device of a removed room is told to reset", async () => {
+      await sql(`insert into public.retired_device_keys (key_hash)
+        select d.key_hash from public.devices d join public.rooms r on r.id = d.room_id where r.name = 'E2E Room 1';
+        delete from public.rooms where name = 'E2E Room 1';`);
+      const r = await postReadings(deviceKey, { readings: [] });
+      assertEquals(r.status, 200);
+      assertEquals(await r.json(), { reset: true });
+      await sql(`delete from public.retired_device_keys`);
     });
 
     await sql(`delete from auth.users where email like '%@e2e.test'; delete from public.rooms where name like 'E2E %';`);

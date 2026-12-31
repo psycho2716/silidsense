@@ -1,12 +1,14 @@
-// The teacher's response to a heat alert: acknowledge, note the action, or
-// cancel the current class at the Danger level. Opened from the Bluetooth
+// The teacher's response to a heat alert: say you are handling it, or cancel
+// the current class at the Danger level. Opened from the Bluetooth
 // notification (silidsense://alert?room=<id>&n=<alert number>).
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert as RNAlert } from 'react-native';
 
+import { ScreenHeader } from '@/components/ScreenHeader';
+import { Reading } from '@/components/Reading';
 import { colors } from '@/components/theme';
-import { Button, Card, ErrorText, Field, HeatNumber, LevelBadge, Loading, Muted, Screen, Title } from '@/components/ui';
+import { Button, Card, ErrorText, HeatNumber, Loading, Muted, Screen, Title } from '@/components/ui';
 import { acknowledgeAlert, alerts as loadAlerts, classAction, type AlertRow } from '@/lib/api';
 import { canCancelClass, formatC, formatLimit } from '@/lib/heatIndex';
 import { useTeacher } from '@/lib/teacherContext';
@@ -21,7 +23,6 @@ export default function AlertScreen() {
   const isCurrent = !!room && t.currentRoomId === room.room_id;
 
   const [alert, setAlert] = useState<AlertRow | null | undefined>(undefined);
-  const [note, setNote] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -40,7 +41,7 @@ export default function AlertScreen() {
     load();
   }, [load]);
 
-  if (!room) return <Screen>{t.loading ? <Loading /> : <Muted>This room is not paired with your account.</Muted>}</Screen>;
+  if (!room) return <Screen header={<ScreenHeader title="Heat alert" />}>{t.loading ? <Loading /> : <Muted>This room is not paired with your account.</Muted>}</Screen>;
 
   const hi = live?.heatIndexC ?? room.heat_index_c;
   const cancelled = room.class_cancelled || !!live?.classCancelled;
@@ -52,8 +53,8 @@ export default function AlertScreen() {
     // Stop reminders on this phone at once, even without internet.
     if (room.bluetooth_id && alertNumber) RoomWatch?.acknowledge(room.bluetooth_id, alertNumber);
     try {
-      if (alert) await acknowledgeAlert(alert.id, note || undefined);
-      setInfo('Response recorded.');
+      if (alert) await acknowledgeAlert(alert.id);
+      setInfo('Thank you. Your response is recorded.');
       await load();
     } catch (e: any) {
       setError(`${e.message} Reminders are stopped on this phone.`);
@@ -101,13 +102,12 @@ export default function AlertScreen() {
   };
 
   return (
-    <Screen>
-      <Stack.Screen options={{ title: `${room.name} heat alert` }} />
+    <Screen header={<ScreenHeader title="Heat alert" />}>
       <Card style={{ borderColor: colors.danger, borderWidth: 2 }}>
         <Title>{room.name}</Title>
         <HeatNumber value={hi} />
-        {hi !== null ? <LevelBadge heatIndexC={hi} label={cancelled ? 'CLASS CANCELLED' : undefined} /> : null}
-        <Muted>Limit {formatLimit(room.heat_index_limit)}{live ? ' · live by Bluetooth' : room.recorded_at ? ` · saved ${formatTimeManila(room.recorded_at)}` : ''}</Muted>
+        <Reading value={hi} limit={room.heat_index_limit} cancelled={cancelled} />
+        <Muted>Alert at {formatLimit(room.heat_index_limit)}{live ? ' · live by Bluetooth' : room.recorded_at ? ` · saved ${formatTimeManila(room.recorded_at)}` : ''}</Muted>
         {alert === undefined ? <Loading /> : alert ? (
           <Muted>
             Alert since {formatTimeManila(alert.opened_at)} · highest {formatC(alert.peak_heat_index_c)}
@@ -118,30 +118,27 @@ export default function AlertScreen() {
       </Card>
 
       <Card>
-        <Title>Respond</Title>
-        <Muted>Cool the room or give a water break, then note what you did. Acknowledging stops the reminders on this phone.</Muted>
-        <Field label="Action taken (optional)" value={note} onChangeText={setNote} maxLength={500} placeholder="e.g. Opened windows, water break" />
-        <Button title="Acknowledge" onPress={acknowledge} busy={busy === 'ack'} />
+        <Title>What to do now</Title>
+        <Muted>Cool the room: open windows, turn on fans, and give a water break. Watch for students who feel dizzy or weak.</Muted>
+        <Button title="I’m handling it" onPress={acknowledge} busy={busy === 'ack'} />
       </Card>
 
-      <Card>
-        <Title>Cancel the current class</Title>
-        {cancelled ? (
-          <>
-            <Muted>The class in {room.name} is cancelled. Resume it if conditions improve; it also clears when monitoring hours end.</Muted>
-            <Button title="Resume class" kind="secondary" onPress={resume} busy={busy === 'resume'} disabled={!isCurrent} />
-          </>
-        ) : !isCurrent ? (
-          <Muted>Available only for the room you are in. Your phone has not detected you in {room.name}.</Muted>
-        ) : !canCancelClass(hi) ? (
-          <Muted>Available at the Danger level (42 °C and above). You decide; the system never cancels a class by itself.</Muted>
-        ) : (
-          <>
-            <Muted>The heat index is at the Danger level. You decide whether to cancel this class.</Muted>
-            <Button title={`Cancel class in ${room.name}`} kind="danger" onPress={cancel} busy={busy === 'cancel'} />
-          </>
-        )}
-      </Card>
+      {cancelled || (isCurrent && canCancelClass(hi)) ? (
+        <Card>
+          <Title>{cancelled ? 'Class is cancelled' : 'Too hot to continue?'}</Title>
+          {cancelled ? (
+            <>
+              <Muted>Resume the class if the room cools down.</Muted>
+              <Button title="Resume class" kind="secondary" onPress={resume} busy={busy === 'resume'} disabled={!isCurrent} />
+            </>
+          ) : (
+            <>
+              <Muted>The heat is at the Danger level. You can cancel this class; only you decide.</Muted>
+              <Button title={`Cancel class in ${room.name}`} kind="danger" onPress={cancel} busy={busy === 'cancel'} />
+            </>
+          )}
+        </Card>
+      ) : null}
       <ErrorText>{error}</ErrorText>
       {info ? <Muted>{info}</Muted> : null}
     </Screen>

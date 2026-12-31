@@ -1,5 +1,5 @@
 import fixture from '@shared/heat_index_cases.json';
-import { canCancelClass, formatC, formatLimit, heatIndexC, levelFor, LEVELS } from '../heatIndex';
+import { canCancelClass, formatC, formatLimit, heatIndexC, levelFor, LEVELS, limitSentence } from '../heatIndex';
 
 describe('heat index levels (PAGASA / DepEd)', () => {
   it.each([
@@ -44,4 +44,10 @@ describe('heat index levels (PAGASA / DepEd)', () => {
     expect(formatLimit(42)).toBe('42 °C');
     expect(formatLimit(40.5)).toBe('40.5 °C');
   });
+});
+
+test('says how far the room is from alerting', () => {
+  expect(limitSentence(39.9, 42)).toBe('2.1 °C below the alert.');
+  expect(limitSentence(42, 42)).toBe('At the alert temperature.');
+  expect(limitSentence(43.5, 42)).toBe('1.5 °C over the alert.');
 });

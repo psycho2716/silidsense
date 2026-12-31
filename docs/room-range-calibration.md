@@ -1,33 +1,21 @@
-# Room range calibration (Bluetooth signal limit)
+# Room range (Bluetooth)
 
-Bluetooth passes through walls. Each room therefore has a **signal limit**: the weakest signal (in dBm) that still counts as "in this room". The default is −75 dBm. Calibrate every pilot room once, after mounting.
+Bluetooth passes through walls, so each room has a size setting that decides how close a phone must be to count as “in this room”. It starts at **Normal**. Check every pilot room once, after mounting.
 
-## What you need
+1. With a teacher test account that added the room, walk from the hallway into the room. **You are here** should appear in about a minute.
+2. Walk into the next room. It should disappear within about 2 minutes.
+3. If the next room still counts, open the room → **Manage device** → choose **Small room** → **Save**. If the far corner does not count, choose **Large room**.
 
-- An Android phone with SilidSense installed and paired with the room (a teacher test account).
-- The room list in the app shows the current room ("You are here") once the phone has passed the limit for 30 seconds.
-- Optionally, any free BLE scanner app (for example nRF Connect) to read the raw signal strength (RSSI) of the device named **SilidSense**.
-
-## Procedure
-
-1. Stand at **five points** and note the strongest typical RSSI over about 20 seconds at each:
-   - A. the farthest corner inside the room
-   - B. the doorway, inside
-   - C. the hallway just outside the door
-   - D. the next room, on the near side of the shared wall
-   - E. the next room, middle
-2. The limit must sit **between A/B and C/D**: A and B must be stronger (closer to 0) than the limit, C, D and E weaker. Pick a value about halfway between the weakest in-room reading and the strongest outside reading.
-3. Save it (admin): in the app, **Devices → the room → Signal limit**, enter the value (e.g. `-78`) and tap **Save**.
-   Teachers' phones pick the new value up the next time the app loads their room list.
-4. Check it: walk from the hallway into the room. "You are here" should appear within about 1 minute. Walk out to the next room, and it should disappear within about 2 minutes, or switch to that room if it is also paired.
-5. For rooms side by side, repeat step 4 in both directions with the phone in a pocket and in a bag.
-
-If the in-room and outside readings overlap, try moving the device away from the shared wall, or accept that the doorway area may count as the room. The app always shows the current room, so the teacher can see which room it picked.
+| Size | Weakest signal that counts |
+| --- | --- |
+| Small room | −68 dBm |
+| Normal | −75 dBm |
+| Large room | −82 dBm |
 
 ## Results
 
-| Room | A corner | B doorway in | C hallway | D next room (wall) | E next room (middle) | Limit set | Walk-in OK | Walk-out OK | Calibrated by / date |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | | | | |
-| | | | | | | | | | |
-| | | | | | | | | | |
+| Room | Size chosen | Walk-in OK | Walk-out OK | Checked by / date |
+| --- | --- | --- | --- | --- |
+| | | | | |
+| | | | | |
+| | | | | |

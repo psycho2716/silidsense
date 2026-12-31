@@ -1,17 +1,20 @@
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState, type ReactNode } from 'react';
 
-import { levelFor } from '@/lib/heatIndex';
 import { TabIcon } from './TabIcon';
 import { colors, radius, space } from './theme';
 
-// topInset: for a screen without a header, keep its content below the status bar.
-export function Screen({ children, scroll = true, padded = true, topInset = false }: { children: ReactNode; scroll?: boolean; padded?: boolean; topInset?: boolean }) {
+// header: a ScreenHeader for screens opened from another one. The keyboard
+// pushes the page up, so it never covers the field being typed in.
+export function Screen({ children, scroll = true, padded = true, header }: { children: ReactNode; scroll?: boolean; padded?: boolean; header?: ReactNode }) {
   const inner = <View style={[padded && { padding: space(4) }, { gap: space(4) }]}>{children}</View>;
   return (
-    <SafeAreaView style={s.screen} edges={topInset ? ['top', 'left', 'right', 'bottom'] : ['left', 'right', 'bottom']}>
-      {scroll ? <ScrollView keyboardShouldPersistTaps="handled">{inner}</ScrollView> : inner}
+    <SafeAreaView style={s.screen} edges={['left', 'right', 'bottom']}>
+      {header}
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+        {scroll ? <ScrollView keyboardShouldPersistTaps="handled">{inner}</ScrollView> : inner}
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -28,6 +31,16 @@ export function Card({ children, style }: { children: ReactNode; style?: ViewSty
   return <View style={[s.card, style]}>{children}</View>;
 }
 
+/** A titled part of a screen, set off by a line. Cards are kept for things that need action. */
+export function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View style={s.section}>
+      <Text style={s.sectionTitle} accessibilityRole="header">{title}</Text>
+      {children}
+    </View>
+  );
+}
+
 export function Button({ title, onPress, kind = 'primary', disabled, busy, testID }: {
   title: string; onPress: () => void; kind?: 'primary' | 'secondary' | 'danger'; disabled?: boolean; busy?: boolean; testID?: string;
 }) {
@@ -41,7 +54,7 @@ export function Button({ title, onPress, kind = 'primary', disabled, busy, testI
       disabled={disabled || busy}
       onPress={onPress}
       style={({ pressed }) => [s.button, { backgroundColor: bg, opacity: disabled ? 0.45 : pressed ? 0.8 : 1 },
-        kind === 'secondary' && { borderWidth: 1, borderColor: colors.line }]}
+        kind === 'secondary' && { borderWidth: 1, borderColor: colors.lineStrong }]}
     >
       {busy ? <ActivityIndicator color={fg} /> : <Text style={[s.buttonText, { color: fg }]}>{title}</Text>}
     </Pressable>
@@ -86,29 +99,9 @@ export function Field({ label, secureTextEntry, ...props }: TextInputProps & { l
   );
 }
 
-/** Header button for signing out (used in the admin's All rooms header). */
-export function HeaderSignOut({ onPress }: { onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Sign out" hitSlop={8} style={s.headerButton}>
-      <TabIcon name="signOut" color={colors.primary} size={20} />
-      <Text style={s.headerButtonText}>Sign out</Text>
-    </Pressable>
-  );
-}
-
 export function ErrorText({ children }: { children: ReactNode }) {
   if (!children) return null;
   return <Text style={s.error} accessibilityLiveRegion="polite">{children}</Text>;
-}
-
-/** Level chip: colour + PAGASA name + DepEd word. */
-export function LevelBadge({ heatIndexC, label }: { heatIndexC: number; label?: string }) {
-  const l = levelFor(heatIndexC);
-  return (
-    <View style={[s.badge, { backgroundColor: l.color }]}>
-      <Text style={[s.badgeText, { color: l.textColor }]}>{label ?? `${l.name} · ${l.deped}`}</Text>
-    </View>
-  );
 }
 
 /** The big heat index number, like the LCD. */
@@ -132,18 +125,16 @@ export function Loading() {
 export const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   title: { fontSize: 22, fontWeight: '700', color: colors.ink },
+  section: { gap: space(3), paddingTop: space(4), borderTopWidth: 1, borderTopColor: colors.line },
+  sectionTitle: { fontSize: 18, fontWeight: '700', color: colors.ink },
   muted: { color: colors.muted, fontSize: 14, lineHeight: 20 },
   card: { backgroundColor: colors.card, borderRadius: radius, padding: space(4), gap: space(2), borderWidth: 1, borderColor: colors.line },
   button: { minHeight: 48, borderRadius: radius, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space(4) },
   buttonText: { fontSize: 16, fontWeight: '700' },
   label: { fontSize: 14, fontWeight: '600', color: colors.ink },
-  passwordBox: { flexDirection: 'row', alignItems: 'center', minHeight: 48, borderRadius: radius, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
-  passwordInput: { flex: 1, minHeight: 48, paddingHorizontal: space(3), fontSize: 16, color: colors.ink },
+  passwordBox: { flexDirection: 'row', alignItems: 'center', minHeight: 48, borderRadius: radius, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.card },
+  passwordInput: { flex: 1, minWidth: 0, minHeight: 48, paddingHorizontal: space(3), fontSize: 16, color: colors.ink },
   eye: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  headerButton: { flexDirection: 'row', alignItems: 'center', gap: space(1), minHeight: 48, paddingHorizontal: space(4) },
-  headerButtonText: { color: colors.primary, fontWeight: '700', fontSize: 15 },
-  input: { minHeight: 48, borderRadius: radius, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, paddingHorizontal: space(3), fontSize: 16, color: colors.ink },
+  input: { minHeight: 48, borderRadius: radius, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.card, paddingHorizontal: space(3), fontSize: 16, color: colors.ink },
   error: { color: colors.danger, fontSize: 14, fontWeight: '600' },
-  badge: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: space(3), paddingVertical: space(1) },
-  badgeText: { fontWeight: '700', fontSize: 13 },
 });

@@ -40,6 +40,11 @@ export type WatchStatus = {
 };
 
 export type RoomWatchModuleEvents = {
+  onSetup: (e: SetupEvent) => void;
   onAdvert: (e: AdvertEvent) => void;
   onRoomChanged: (e: { bluetoothId: string | null }) => void;
 };
+
+export type SetupEvent =
+  | { type: 'state'; state: 'ready' | 'notfound' | 'lost' | 'failed' }
+  | { type: 'code'; code: number; text: string };

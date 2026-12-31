@@ -12,6 +12,9 @@ declare class RoomWatchModule extends NativeModule<RoomWatchModuleEvents> {
   acknowledge(bluetoothId: string, alertNumber: number): void;
   showTestAlert(roomName: string): void;
   reset(): void;
+  setupConnect(deviceName: string, secretHex: string): boolean;
+  setupSend(json: string): boolean;
+  setupClose(): void;
 }
 
 // Optional so the JS can run where the native module is absent (tests).

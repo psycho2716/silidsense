@@ -1,64 +1,62 @@
 import * as Linking from 'expo-linking';
 import { useState } from 'react';
-import { Switch } from 'react-native';
+import { Switch, Text } from 'react-native';
 
-import { Button, Card, ErrorText, Muted, Row, Screen, Title } from '@/components/ui';
+import { colors } from '@/components/theme';
+import { Button, Card, ErrorText, Muted, Row, Screen, Section, Title } from '@/components/ui';
 import { askNotificationPermission } from '@/hooks/usePush';
 import { requestWatchPermissions } from '@/hooks/useRoomWatch';
-import { signOut } from '@/lib/api';
-import { versionLabel } from '@/lib/version';
-import { useSession } from '@/lib/session';
 import { useTeacher } from '@/lib/teacherContext';
 import RoomWatch from '../../../modules/room-watch';
 
+function Check({ ok, label }: { ok: boolean; label: string }) {
+  return (
+    <Text style={{ fontSize: 16, color: ok ? colors.ok : colors.danger, fontWeight: '600' }} accessibilityLabel={`${label}: ${ok ? 'done' : 'not done'}`}>
+      {ok ? '✓' : '✗'}  {label}
+    </Text>
+  );
+}
+
 export default function Setup() {
-  const { profile } = useSession();
   const t = useTeacher();
-  const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fg, setFg] = useState(t.status?.foregroundMode ?? false);
+  const ready = !!t.status?.permission && !!t.status.bluetoothOn && !!t.status.watching;
 
   const allow = async () => {
     setError(null);
     const r = await requestWatchPermissions();
     await askNotificationPermission();
     if (!r.granted) {
-      setError('Some permissions were not allowed. Open the app settings and allow Nearby devices, Location (Allow all the time on Android 10 and 11) and Notifications.');
+      setError('Something was not allowed. Tap “Open app settings” and allow Nearby devices, Location (all the time, on older phones) and Notifications.');
       return;
     }
-    const started = RoomWatch?.startWatching() ?? false;
-    setMsg(started ? 'Done. Your phone now watches for your paired rooms, even with the app closed.' : 'Allowed. Turn Bluetooth on to start watching.');
+    RoomWatch?.startWatching();
     t.reload();
   };
 
   return (
     <Screen>
       <Card>
-        <Title>Room alerts on this phone</Title>
-        <Muted>SilidSense finds your paired rooms by Bluetooth and alerts you only in the room you are in. Your phone works out the room by itself and never uploads where you are.</Muted>
-        <Button title="Allow Bluetooth, location and notifications" onPress={allow} />
+        <Title>{ready ? 'This phone is ready' : 'Get this phone ready'}</Title>
+        <Check ok={!!t.status?.permission} label="App is allowed to alert you" />
+        <Check ok={!!t.status?.bluetoothOn} label="Bluetooth is on" />
+        {!t.available ? <Muted>Room alerts are not available in this version of the app.</Muted> : null}
+        {!ready ? <Button title="Allow" onPress={allow} /> : null}
         <ErrorText>{error}</ErrorText>
-        {msg ? <Muted>{msg}</Muted> : null}
-        <Muted>Status: {t.available ? (t.status?.watching ? 'watching' : 'not watching') : 'not available in this build'}
-          {t.status ? ` · Bluetooth ${t.status.bluetoothOn ? 'on' : 'off'}` : ''}</Muted>
-      </Card>
-
-      <Card>
-        <Title>If alerts do not arrive</Title>
-        <Muted>Some phones stop apps in the background to save battery. Set SilidSense’s battery use to “Unrestricted” (or remove it from battery optimisation) in the app settings.</Muted>
-        <Button title="Open app settings" kind="secondary" onPress={() => Linking.openSettings()} />
-        <Row style={{ justifyContent: 'space-between' }}>
-          <Muted style={{ flex: 1 }}>Keep a “Watching rooms” notification so the phone cannot stop SilidSense</Muted>
-          <Switch value={fg} onValueChange={(v) => { setFg(v); RoomWatch?.setForegroundMode(v); }} accessibilityLabel="Keep watching notification" />
-        </Row>
+        <Muted>Your phone works out which room you are in by itself. It never uploads where you are.</Muted>
         <Button title="Send test alert" kind="secondary" onPress={() => RoomWatch?.showTestAlert('Test room')} disabled={!t.available} />
       </Card>
 
-      <Card>
-        <Muted>{versionLabel()}</Muted>
-        <Muted>Signed in as {profile?.full_name}{profile?.employee_no ? ` (${profile.employee_no})` : ''}</Muted>
-        <Button title="Sign out" kind="secondary" onPress={async () => { RoomWatch?.reset(); await signOut(); }} />
-      </Card>
+      <Section title="If alerts do not arrive">
+        <Muted>In the app settings, set Battery to “Unrestricted”.</Muted>
+        <Button title="Open app settings" kind="secondary" onPress={() => Linking.openSettings()} />
+        <Row style={{ justifyContent: 'space-between' }}>
+          <Muted style={{ flex: 1 }}>Show a small “Watching rooms” notice so the phone keeps SilidSense running</Muted>
+          <Switch value={fg} onValueChange={(v) => { setFg(v); RoomWatch?.setForegroundMode(v); }} accessibilityLabel="Keep watching notification" />
+        </Row>
+      </Section>
+
     </Screen>
   );
 }

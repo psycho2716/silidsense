@@ -1,4 +1,4 @@
-// The QR sticker holds only a random pairing code: "silidsense:pair:<CODE>".
+// The code on the device screen holds only a random pairing code: "silidsense:pair:<CODE>".
 const CODE = /^[A-HJ-NP-Z2-9]{12}$/;
 
 export function parsePairingQr(data: string): string | null {

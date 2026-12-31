@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
 const here = path.dirname(new URL(import.meta.url).pathname);
 const assets = path.resolve(here, '..');
 const src = fs.readFileSync(path.join(here, 'silidsense-logo.svg'), 'utf8');
-const TILE = '#C2410C', PAPER = '#FFF7ED', INK = '#1C1917';
+const TILE = '#0B5C75', PAPER = '#F3F7F8', INK = '#132A33';
 
 const markBody = src.match(/<g id="mark">([\s\S]*?)<\/g>/)[1].replace(/<!--[\s\S]*?-->/g, '');
 // The mark's centre (door + threshold), so it can be scaled into a safe zone.

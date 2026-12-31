@@ -1,14 +1,18 @@
+// Colours from a classroom: see DESIGN.md. Warm colours belong to the heat
+// scale only (lib/heatIndex.ts), so everything you can tap is a cool blue.
 export const colors = {
-  bg: '#FFF7ED',        // warm paper
+  bg: '#F3F7F8',        // whitewashed wall
   card: '#FFFFFF',
-  ink: '#1C1917',
-  muted: '#78716C',
-  line: '#E7E5E4',
-  primary: '#C2410C',   // burnt orange
+  ink: '#132A33',       // blackboard slate
+  muted: '#4D636D',
+  line: '#D3DEE2',
+  lineStrong: '#7A8F99', // borders of things you type in or tap
+  track: '#E1E9EC',     // the empty part of a thermometer
+  primary: '#0B5C75',   // shade: the one "act" colour
   primaryInk: '#FFFFFF',
-  danger: '#B91C1C',
-  ok: '#15803D',
-  offline: '#57534E',
+  danger: '#B42318',
+  ok: '#126B3A',
+  offline: '#56656D',
 };
 
 export const space = (n: number) => n * 4;

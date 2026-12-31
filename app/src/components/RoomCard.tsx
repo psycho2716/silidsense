@@ -1,42 +1,57 @@
+// A room as a row in a list, or (for the room you are in) as the big reading.
 import { Pressable, Text, View } from 'react-native';
 
 import type { RoomRow } from '@/lib/dashboard';
 import { roomState, statusText } from '@/lib/dashboard';
-import { formatC } from '@/lib/heatIndex';
+import { levelFor } from '@/lib/heatIndex';
 import { formatTimeManila } from '@/lib/time';
-import { colors, space } from './theme';
-import { Card, LevelBadge, Muted, Row } from './ui';
+import { HeatGauge } from './HeatGauge';
+import { Reading } from './Reading';
+import { colors, radius, space } from './theme';
+import { Muted, Row } from './ui';
+
+/** The status without its level name, which the word beside it already says. */
+export function extraStatus(status: string): string | null {
+  if (!status.includes(':')) return null;
+  const detail = status.slice(status.indexOf(':') + 1).trim();
+  return detail.charAt(0).toUpperCase() + detail.slice(1);
+}
 
 export function RoomCard({ room, now, onPress, liveHeatIndex, isCurrent }: {
   room: RoomRow; now: number; onPress: () => void; liveHeatIndex?: number | null; isCurrent?: boolean;
 }) {
   const state = roomState(room, now);
-  const hi = liveHeatIndex ?? room.heat_index_c;
-  const live = state !== 'offline' && state !== 'sensor';
+  const live = liveHeatIndex != null || (state !== 'offline' && state !== 'sensor');
+  const hi = live ? liveHeatIndex ?? room.heat_index_c : null;
+  const level = hi === null ? null : levelFor(hi);
   const status = statusText(room, now, formatTimeManila);
-  // The badge already names the level; show the status line only when it adds something.
-  const showStatus = !live || status.includes(':');
+  const extra = live ? extraStatus(status) : status;
+  const word = level ? `${level.deped} · ${level.name}` : state === 'offline' ? 'Offline' : 'Sensor problem';
+
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${room.name}, ${status}`}>
-      <Card style={isCurrent ? { borderColor: colors.primary, borderWidth: 2 } : undefined}>
-        <Row style={{ justifyContent: 'space-between' }}>
-          <View style={{ flexShrink: 1 }}>
-            <Text style={{ fontSize: 18, fontWeight: '700', color: colors.ink }}>{room.name}</Text>
-            {room.building ? <Muted>{room.building}</Muted> : null}
-          </View>
-          <Text style={{ fontSize: 28, fontWeight: '800', color: live ? colors.ink : colors.offline }}>
-            {live ? formatC(hi) : state === 'offline' ? 'Offline' : '–'}
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${room.name}, ${status}`}
+      style={({ pressed }) => [
+        isCurrent
+          ? { backgroundColor: colors.card, borderRadius: radius, padding: space(4), gap: space(3) }
+          : { paddingVertical: space(4), gap: space(2), borderBottomWidth: 1, borderBottomColor: colors.line },
+        pressed && { opacity: 0.6 },
+      ]}>
+      <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={{ fontSize: isCurrent ? 22 : 18, fontWeight: '700', color: colors.ink }}>{room.name}</Text>
+          {room.building ? <Muted>{room.building}</Muted> : null}
+          {!isCurrent ? <Text style={{ fontSize: 16, fontWeight: '800', color: level ? colors.ink : colors.offline }}>{word}</Text> : null}
+        </View>
+        {hi !== null ? (
+          <Text style={{ fontSize: isCurrent ? 52 : 30, fontWeight: '800', color: colors.ink, fontVariant: ['tabular-nums'] }}>
+            {hi.toFixed(1)}<Text style={{ fontSize: isCurrent ? 22 : 16 }}> °C</Text>
           </Text>
-        </Row>
-        {isCurrent ? <Text style={{ color: colors.primary, fontWeight: '700' }}>You are here</Text> : null}
-        {live && hi !== null ? <LevelBadge heatIndexC={hi} /> : null}
-        <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          {live ? (
-            <Muted>Temp {formatC(room.temperature_c)} · Humidity {room.humidity_pct === null ? '–' : `${Math.round(room.humidity_pct)}%`}</Muted>
-          ) : null}
-          {showStatus ? <Muted style={{ marginTop: space(1) }}>{status}</Muted> : null}
-        </Row>
-      </Card>
+        ) : null}
+      </Row>
+      {isCurrent
+        ? <Reading value={hi} limit={room.heat_index_limit} unknown={word} />
+        : <HeatGauge value={hi} limit={room.heat_index_limit} compact />}
+      {extra ? <Muted>{extra}</Muted> : null}
     </Pressable>
   );
 }

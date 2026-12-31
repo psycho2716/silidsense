@@ -31,10 +31,11 @@ export function HistoryChart({ roomId, limit }: { roomId: string; limit: number 
   const values = (points ?? []).map((p) => p.max_heat_index_c);
   const lo = Math.floor((Math.min(limit, ...values) - 4) / 2) * 2;
   const range = Math.ceil((Math.max(limit + 2, ...values) - lo) / 4) * 4;
-  const step = Math.max(1, Math.floor((points?.length ?? 1) / 4));
+  const step = Math.max(1, Math.ceil((points?.length ?? 1) / 4));
   const data = (points ?? []).map((p, i) => ({
     value: p.max_heat_index_c,
-    label: i % step === 0 ? (period === 'day' ? formatTimeManila(p.bucket) : formatDayManila(p.bucket)) : '',
+    // No label on the last point: it would be cut off at the chart's edge.
+    label: i % step === 0 && (i === 0 || i < (points?.length ?? 0) - 1) ? (period === 'day' ? formatTimeManila(p.bucket).replace(/\s?[AP]M$/i, '') : formatDayManila(p.bucket)) : '',
   }));
 
   return (
@@ -42,8 +43,8 @@ export function HistoryChart({ roomId, limit }: { roomId: string; limit: number 
       <Row>
         {(['day', 'week', 'month'] as Period[]).map((p) => (
           <Pressable key={p} onPress={() => { if (p !== period) { setPoints(null); setPeriod(p); } }} accessibilityRole="button" accessibilityState={{ selected: p === period }}
-            style={{ paddingVertical: space(2), paddingHorizontal: space(3), borderRadius: 999,
-              backgroundColor: p === period ? colors.primary : colors.card, borderWidth: 1, borderColor: colors.line }}>
+            style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: space(3), borderRadius: 999,
+              backgroundColor: p === period ? colors.primary : colors.card, borderWidth: 1, borderColor: p === period ? colors.primary : colors.lineStrong }}>
             <Text style={{ color: p === period ? '#fff' : colors.ink, fontWeight: '600' }}>{p === 'day' ? 'Today' : p === 'week' ? '7 days' : '30 days'}</Text>
           </Pressable>
         ))}

@@ -1,6 +1,6 @@
 // Admin dashboard rules: offline detection, status text, sorting, filters
 // and the summary counts.
-import { levelFor, LEVELS, type LevelKey } from './heatIndex';
+import { levelFor, type LevelKey } from './heatIndex';
 
 export const OFFLINE_AFTER_MS = 5 * 60_000;
 
@@ -27,6 +27,7 @@ export interface RoomRow {
   open_alert_peak: number | null;
   open_alert_acknowledged: boolean | null;
   class_cancelled: boolean;
+  reset_requested_at?: string | null;
 }
 
 export type RoomState = 'offline' | 'sensor' | LevelKey;
@@ -49,14 +50,16 @@ export function roomState(r: RoomRow, now: number): RoomState {
 }
 
 export function statusText(r: RoomRow, now: number, fmtTime: (iso: string) => string): string {
+  if (r.disabled) return 'Turned off';
+  if (r.reset_requested_at) return 'Reset: set it up again';
   const st = roomState(r, now);
   if (st === 'offline') {
-    return r.recorded_at ? `Offline · last reading ${fmtTime(r.recorded_at)}: check power and Wi-Fi` : 'No readings yet';
+    return r.recorded_at ? `Offline since ${fmtTime(r.recorded_at)}: check power and Wi-Fi` : 'No readings yet';
   }
   if (st === 'sensor') return 'Sensor problem: check the sensor';
   const level = levelFor(r.heat_index_c ?? 0).name;
   const details: string[] = [];
-  if (r.open_alert_id) details.push(r.open_alert_acknowledged ? 'alert open, teacher responded' : 'alert open, no response yet');
+  if (r.open_alert_id) details.push(r.open_alert_acknowledged ? 'heat alert, a teacher is handling it' : 'heat alert, no response yet');
   if (r.class_cancelled) details.push('class cancelled');
   return details.length ? `${level}: ${details.join(', ')}` : level;
 }
@@ -72,19 +75,12 @@ export function sortRooms(rows: RoomRow[], now: number): RoomRow[] {
   });
 }
 
-export interface Filters {
-  building: string | null;
-  state: RoomState | null;
-}
-
-export function filterRooms(rows: RoomRow[], f: Filters, now: number): RoomRow[] {
-  return rows.filter((r) => (!f.building || r.building === f.building) && (!f.state || roomState(r, now) === f.state));
-}
-
+/** The dashboard's three numbers. */
 export function summary(rows: RoomRow[], now: number) {
-  const counts: Record<RoomState, number> = {
-    normal: 0, caution: 0, extremeCaution: 0, danger: 0, extremeDanger: 0, offline: 0, sensor: 0,
+  const states = rows.map((r) => roomState(r, now));
+  return {
+    working: states.filter((s) => s !== 'offline' && s !== 'sensor').length,
+    notWorking: states.filter((s) => s === 'offline' || s === 'sensor').length,
+    openAlerts: rows.filter((r) => r.open_alert_id).length,
   };
-  for (const r of rows) counts[roomState(r, now)]++;
-  return { counts, openAlerts: rows.filter((r) => r.open_alert_id).length, levels: LEVELS };
 }

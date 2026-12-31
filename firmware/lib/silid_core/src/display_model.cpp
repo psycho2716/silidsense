@@ -20,23 +20,11 @@ std::string formatTime12h(int h, int m) {
   return buf;
 }
 
-namespace {
-std::string limitString(double limit) {
-  char buf[24];
-  if (std::fabs(limit - std::round(limit)) < 0.05)
-    std::snprintf(buf, sizeof buf, "Limit %d C", static_cast<int>(std::round(limit)));
-  else
-    std::snprintf(buf, sizeof buf, "Limit %.1f C", limit);
-  return buf;
-}
-}  // namespace
-
 Screen buildScreen(const DeviceStatus& s) {
   Screen out;
   out.topLine = s.roomName.empty() ? "SilidSense" : s.roomName;
   out.topLine += " | Heat index";
   if (!s.timeText.empty()) out.topLine += " | " + s.timeText;
-  out.limitText = limitString(s.limitC);
   out.wifiText = s.wifiOk ? "Wi-Fi OK" : "No Wi-Fi";
 
   const bool showNumber = s.hasReading && !s.sensorError;

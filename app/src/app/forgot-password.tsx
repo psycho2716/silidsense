@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button, Card, ErrorText, Field, Muted, Screen } from '@/components/ui';
 import { requestPasswordReset, resetPassword } from '@/lib/api';
 import { cleanCode, isEmail, isResetCode, isStrongPassword } from '@/lib/password';
@@ -44,7 +44,7 @@ export default function ForgotPassword() {
 
   if (step === 'email') {
     return (
-      <Screen>
+      <Screen header={<ScreenHeader title="Reset password" />}>
         <Muted>Enter the email you registered with. We will send you a 6-digit code to set a new password.</Muted>
         <Card>
           <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
@@ -56,7 +56,7 @@ export default function ForgotPassword() {
   }
 
   return (
-    <Screen>
+    <Screen header={<ScreenHeader title="Reset password" />}>
       <Muted>If {email.trim()} has an account, a 6-digit code is on its way. It can take a minute; check the spam folder too.</Muted>
       <Card>
         <Field label="Code from the email" value={code} onChangeText={setCode} keyboardType="number-pad" autoComplete="one-time-code" maxLength={9} />
@@ -65,7 +65,6 @@ export default function ForgotPassword() {
         {notice ? <Muted>{notice}</Muted> : null}
         <Button title="Set new password" onPress={save} busy={busy} disabled={!isResetCode(code) || !isStrongPassword(password)} />
         <Button title="Send a new code" kind="secondary" onPress={resend} disabled={busy} />
-        <Button title="Back to sign in" kind="secondary" onPress={() => router.replace('/sign-in')} disabled={busy} />
       </Card>
     </Screen>
   );

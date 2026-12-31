@@ -4,8 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const here = path.dirname(new URL(import.meta.url).pathname);
-const HEADER = 'https://rpdogixkdurqcnuaclqb.supabase.co/storage/v1/object/public/brand/email-header.png';
-const C = { paper: '#FFF7ED', card: '#FFFFFF', ink: '#1C1917', text: '#44403C', muted: '#78716C', line: '#E7E5E4', brand: '#C2410C' };
+const HEADER = 'https://rpdogixkdurqcnuaclqb.supabase.co/storage/v1/object/public/brand/email-header-blue.png';
+const C = { paper: '#F3F7F8', card: '#FFFFFF', ink: '#132A33', text: '#2F4650', muted: '#4D636D', line: '#D3DEE2', brand: '#0B5C75' };
 const FONT = "Inter, Roboto, 'Segoe UI', Helvetica, Arial, sans-serif";
 
 const p = (t) => `<p style="margin:0 0 16px;font:16px/24px ${FONT};color:${C.text}">${t}</p>`;

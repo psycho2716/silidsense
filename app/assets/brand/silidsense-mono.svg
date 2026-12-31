@@ -7,4 +7,4 @@
     <circle data-part="cut" cx="256" cy="318" r="62" fill="#000"/>
     <rect data-part="ink" x="240" y="190" width="32" height="140" rx="16" fill="#fff"/>
     <circle data-part="ink" cx="256" cy="318" r="40" fill="#fff"/>
-  </mask></defs><rect width="512" height="512" fill="#1C1917" mask="url(#m)"/></svg>
+  </mask></defs><rect width="512" height="512" fill="#132A33" mask="url(#m)"/></svg>

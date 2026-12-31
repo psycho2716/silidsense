@@ -1,6 +1,7 @@
 package expo.modules.roomwatch
 
 import android.content.Context
+import androidx.core.os.bundleOf
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -18,17 +19,37 @@ class RoomWatchModule : Module() {
   private val context: Context
     get() = appContext.reactContext ?: throw Exceptions.ReactContextLost()
 
+  private var provisioner: Provisioner? = null
+
   override fun definition() = ModuleDefinition {
     Name("RoomWatch")
 
-    Events("onAdvert", "onRoomChanged")
+    Events("onAdvert", "onRoomChanged", "onSetup")
 
     OnCreate {
       WatchEngine.listener = { name, body -> sendEvent(name, body) }
     }
 
     OnDestroy {
+      provisioner?.close()
       WatchEngine.listener = null
+    }
+
+    /** Admin: connect to the device whose setup QR code was scanned. */
+    Function("setupConnect") { deviceName: String, secretHex: String ->
+      val secret = SetupProtocol.hex(secretHex)?.takeIf { it.size == 16 } ?: return@Function false
+      val p = provisioner ?: Provisioner(context) { sendEvent("onSetup", bundleOf(*it.toList().toTypedArray())) }
+      provisioner = p
+      runCatching { p.connect(deviceName, secret) }.getOrDefault(false)
+    }
+
+    /** One setup message (JSON), encrypted here. */
+    Function("setupSend") { json: String ->
+      runCatching { provisioner?.send(json) == true }.getOrDefault(false)
+    }
+
+    Function("setupClose") {
+      provisioner?.close()
     }
 
     /** Paired rooms to recognise; everything else is ignored. */
