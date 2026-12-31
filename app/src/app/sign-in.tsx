@@ -1,6 +1,6 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { Keyboard, Text } from 'react-native';
 
 import { colors } from '@/components/theme';
 import { Button, Card, ErrorText, Field, Muted, Screen, Title } from '@/components/ui';
@@ -14,13 +14,14 @@ export default function SignIn() {
   const [error, setError] = useState<string | null>(null);
 
   const submit = async () => {
+    Keyboard.dismiss();
     setBusy(true);
     setError(null);
     try {
+      // The button keeps spinning until the next screen replaces this one.
       await signIn(email, password);
     } catch (e: any) {
       setError(e.message);
-    } finally {
       setBusy(false);
     }
   };

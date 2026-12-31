@@ -52,7 +52,7 @@ export default function Dashboard() {
           <Muted>{head.detail}</Muted>
         </View>
       ) : null}
-      <Button title="+ Add device" onPress={() => router.push('/device/setup')} testID="add-device" />
+      {loading ? null : <Button title="+ Add device" onPress={() => router.push('/device/setup')} testID="add-device" />}
       <ErrorText>{error}</ErrorText>
       {loading ? <Loading /> : null}
       {!loading && rooms.length === 0 ? (

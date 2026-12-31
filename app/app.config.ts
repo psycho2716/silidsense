@@ -20,7 +20,7 @@ const config: ExpoConfig = {
   owner: easOwner,
   scheme: 'silidsense',
   // Bump on EVERY change (also over-the-air updates): see CHANGELOG.md and CLAUDE.md.
-  version: '1.6.0',
+  version: '1.6.1',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
