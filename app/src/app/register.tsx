@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 
-import { Button, Card, ErrorText, Field, Muted, Screen, Title } from '@/components/ui';
+import { ScreenHeader } from '@/components/ScreenHeader';
+import { Button, Card, ErrorText, Field, Muted, Screen } from '@/components/ui';
 import { signUp } from '@/lib/api';
 import { isEmail, isStrongPassword } from '@/lib/password';
 
@@ -30,7 +31,7 @@ export default function Register() {
 
   if (sent) {
     return (
-      <Screen>
+      <Screen header={<ScreenHeader title="Request an account" />}>
         <Card>
           <Muted>Request sent. If you get an email, open its link to confirm your address. The admin then checks your name against the school’s teacher list; you can add your classrooms once approved.</Muted>
           <Button title="Back to sign in" onPress={() => router.replace('/sign-in')} />
@@ -40,8 +41,7 @@ export default function Register() {
   }
 
   return (
-    <Screen>
-      <Title>Request an account</Title>
+    <Screen header={<ScreenHeader title="Request an account" />}>
       <Muted>Your request goes to the school’s admin for approval. Your name is used only to verify that you teach here (Data Privacy Act, RA 10173).</Muted>
       <Card>
         <Field label="Full name" value={fullName} onChangeText={setFullName} autoComplete="name" maxLength={120} />
@@ -49,7 +49,6 @@ export default function Register() {
         <Field label="Password (8+ characters, upper and lower case, a number)" value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" />
         <ErrorText>{error}</ErrorText>
         <Button title="Send request" onPress={submit} busy={busy} disabled={!valid} />
-        <Button title="Back to sign in" kind="secondary" onPress={() => router.replace('/sign-in')} disabled={busy} />
       </Card>
     </Screen>
   );

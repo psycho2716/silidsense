@@ -4,6 +4,11 @@ Every change to the app gets a new `version` in `app/app.config.ts` and an entry
 "OTA" = delivered as an over-the-air update to installed APKs; "APK" = needs a new build.
 The runtime version (OTA compatibility) changes only with native changes; see CLAUDE.md.
 
+## 1.5.1 (2026-12-31, APK with 1.5.0's runtime 1.5.0)
+- A back button and title at the top of every screen you open from another one.
+- The keyboard no longer covers the field being typed in; the "Alert at" label stays on screen for high
+  limits; the Teachers filters fit on one row.
+
 ## 1.5.0 (2026-12-31, APK, runtime 1.5.0)
 - The new design on every screen: the room page and the heat alert show the thermometer and the tip,
   settings are sections divided by lines, and controls have stronger borders and 48 pt targets.

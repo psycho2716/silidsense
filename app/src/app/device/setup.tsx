@@ -7,6 +7,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PermissionsAndroid, Platform, Pressable, Text, View } from 'react-native';
 
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { colors, radius, space } from '@/components/theme';
 import { Button, Card, ErrorText, Field, Loading, Muted, Screen, Title } from '@/components/ui';
 import { adminAddRoom, adminDevices, adminRotateDeviceKey } from '@/lib/api';
@@ -202,7 +203,7 @@ export default function DeviceSetup() {
   const roomName = existingName || room.trim();
 
   return (
-    <Screen>
+    <Screen header={<ScreenHeader title={deviceId ? 'Set up again' : 'Add device'} />}>
       {step === 'scan' ? (
         <>
           <Title>1. Scan the code on the device</Title>
@@ -237,7 +238,7 @@ export default function DeviceSetup() {
             <Pressable key={n} onPress={() => { setSsid(n); setTyping(false); setError(null); }} accessibilityRole="radio"
               accessibilityState={{ selected: ssid === n }} accessibilityLabel={n}
               style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: space(3), borderRadius: radius, borderWidth: ssid === n ? 2 : 1,
-                borderColor: ssid === n ? colors.primary : colors.line, backgroundColor: colors.card }}>
+                borderColor: ssid === n ? colors.primary : colors.lineStrong, backgroundColor: colors.card }}>
               <Text style={{ fontSize: 16, color: colors.ink, fontWeight: ssid === n ? '700' : '400' }}>{n}</Text>
             </Pressable>
           ))}

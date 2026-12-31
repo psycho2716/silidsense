@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert as RNAlert, Text, View } from 'react-native';
 
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { HistoryChart } from '@/components/HistoryChart';
 import { Reading } from '@/components/Reading';
 import { extraStatus } from '@/components/RoomCard';
@@ -34,7 +35,7 @@ export default function RoomPage() {
   }, [id]);
   useEffect(loadHistory, [loadHistory, room?.open_alert_id]);
 
-  if (!room) return <Screen>{(isAdmin ? admin.loading : teacher.loading) ? <Loading /> : <Muted>Room not found.</Muted>}</Screen>;
+  if (!room) return <Screen header={<ScreenHeader title="Room" />}>{(isAdmin ? admin.loading : teacher.loading) ? <Loading /> : <Muted>Room not found.</Muted>}</Screen>;
 
   const hi = live?.heatIndexC ?? room.heat_index_c;
   const state = roomState(room, now);
@@ -58,14 +59,13 @@ export default function RoomPage() {
   };
 
   return (
-    <Screen>
-      <Title>{room.name}</Title>
+    <Screen header={<ScreenHeader title={room.name} />}>
       <View style={{ gap: space(3) }}>
         <Row style={{ justifyContent: 'space-between' }}>
           <Muted>{room.building || ' '}</Muted>
           {isCurrent ? <Text style={{ color: colors.primary, fontWeight: '700' }}>You are here</Text> : null}
         </Row>
-        <HeatNumber value={online || live ? hi : null} />
+        {online || live ? <HeatNumber value={hi} /> : null}
         <Reading value={online || live ? hi : null} limit={room.heat_index_limit}
           cancelled={room.class_cancelled || !!live?.classCancelled} unknown={state === 'offline' ? 'Offline' : 'Sensor problem'} />
         {detail ? <Muted>{detail}</Muted> : null}

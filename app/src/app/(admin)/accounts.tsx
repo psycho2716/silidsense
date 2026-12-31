@@ -59,10 +59,10 @@ export default function Accounts() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <Row style={{ padding: space(4), paddingBottom: 0, flexWrap: 'wrap' }}>
+      <Row style={{ padding: space(4), paddingBottom: 0, flexWrap: 'wrap', gap: 6 }}>
         {TABS.map((t) => (
           <Pressable key={t.key} onPress={() => switchTab(t.key)} accessibilityRole="button" accessibilityState={{ selected: tab === t.key }}
-            style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: space(3), borderRadius: 999, borderWidth: 1, borderColor: tab === t.key ? colors.primary : colors.lineStrong,
+            style={{ flexGrow: 1, flexBasis: '46%', minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space(2), borderRadius: 999, borderWidth: 1, borderColor: tab === t.key ? colors.primary : colors.lineStrong,
               backgroundColor: tab === t.key ? colors.primary : colors.card }}>
             <Text style={{ color: tab === t.key ? '#fff' : colors.ink, fontWeight: '600' }}>{t.label}</Text>
           </Pressable>

@@ -32,7 +32,9 @@ export function HeatGauge({ value, limit, compact }: { value: number | null; lim
             <View style={{ flexDirection: 'row', height: 5, marginTop: 4 }}>
               {ZONES.map(([a, b], i) => <View key={a} style={{ flex: b - a, backgroundColor: LEVELS[i].color, marginRight: 2 }} />)}
             </View>
-            <Text style={{ position: 'relative', left: `${gaugePosition(limit) - 12}%`, marginTop: 4, fontSize: 13, fontWeight: '700', color: colors.ink }}>
+            {/* Under the notch; near the right end it lines up to the right instead, to stay on screen. */}
+            <Text style={[{ marginTop: 4, fontSize: 13, fontWeight: '700', color: colors.ink },
+              gaugePosition(limit) > 70 ? { textAlign: 'right' } : { marginLeft: `${Math.max(0, gaugePosition(limit) - 12)}%` }]}>
               Alert at {Math.round(limit)}°
             </Text>
           </>

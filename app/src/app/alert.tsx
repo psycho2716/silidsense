@@ -5,6 +5,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert as RNAlert } from 'react-native';
 
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { Reading } from '@/components/Reading';
 import { colors } from '@/components/theme';
 import { Button, Card, ErrorText, HeatNumber, Loading, Muted, Screen, Title } from '@/components/ui';
@@ -40,7 +41,7 @@ export default function AlertScreen() {
     load();
   }, [load]);
 
-  if (!room) return <Screen>{t.loading ? <Loading /> : <Muted>This room is not paired with your account.</Muted>}</Screen>;
+  if (!room) return <Screen header={<ScreenHeader title="Heat alert" />}>{t.loading ? <Loading /> : <Muted>This room is not paired with your account.</Muted>}</Screen>;
 
   const hi = live?.heatIndexC ?? room.heat_index_c;
   const cancelled = room.class_cancelled || !!live?.classCancelled;
@@ -101,8 +102,7 @@ export default function AlertScreen() {
   };
 
   return (
-    <Screen>
-      <Title>Heat alert</Title>
+    <Screen header={<ScreenHeader title="Heat alert" />}>
       <Card style={{ borderColor: colors.danger, borderWidth: 2 }}>
         <Title>{room.name}</Title>
         <HeatNumber value={hi} />

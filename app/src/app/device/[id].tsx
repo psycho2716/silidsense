@@ -4,8 +4,9 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Alert as RNAlert, Pressable, Text, View } from 'react-native';
 
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { colors, radius, space } from '@/components/theme';
-import { Button, Card, ErrorText, Field, Loading, Muted, Row, Screen, Section, Title } from '@/components/ui';
+import { Button, Card, ErrorText, Field, Loading, Muted, Row, Screen, Section } from '@/components/ui';
 import {
   adminDeleteDevice, adminDevices, adminResetDevice, adminSetDeviceDisabled, adminUpdateDevice, roomOverview, updateRoomSettings,
 } from '@/lib/api';
@@ -68,8 +69,8 @@ export default function DeviceDetail() {
     : result.ok ? <Text style={{ color: colors.ok, fontWeight: '600' }}>{result.text}</Text>
     : <ErrorText>{result.text}</ErrorText>;
 
-  if (d === undefined) return <Loading />;
-  if (d === null) return <Screen><ErrorText>{result?.text ?? 'This device no longer exists.'}</ErrorText></Screen>;
+  if (d === undefined) return <Screen header={<ScreenHeader title="Device" />}><Loading /></Screen>;
+  if (d === null) return <Screen header={<ScreenHeader title="Device" />}><ErrorText>{result?.text ?? 'This device no longer exists.'}</ErrorText></Screen>;
 
   const st = deviceStatus(d, now);
   const confirm = (title: string, body: string, action: string, fn: () => void) =>
@@ -87,8 +88,7 @@ export default function DeviceDetail() {
   const setUp = () => router.push({ pathname: '/device/setup', params: { deviceId: d.device_id, name: d.name } });
 
   return (
-    <Screen>
-      <Title>{d.name}</Title>
+    <Screen header={<ScreenHeader title={d.name} />}>
       <Card>
         <Text style={{ fontSize: 22, fontWeight: '800', color: st === 'online' ? colors.ok : st === 'offline' || st === 'sensor' ? colors.danger : colors.ink }}>
           {STATUS_TEXT[st]}
@@ -116,14 +116,14 @@ export default function DeviceDetail() {
         </Row>
         <Muted>Monday to Friday.</Muted>
         <Text style={{ fontSize: 14, fontWeight: '600', color: colors.ink }}>How big is the room?</Text>
-        <Row style={{ flexWrap: 'wrap' }}>
+        <Row>
           {RANGES.map((r) => {
             const on = nearestRange(signal).key === r.key;
             return (
               <Pressable key={r.key} onPress={() => setSignal(r.signal)} accessibilityRole="radio" accessibilityState={{ selected: on }}
-                style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: space(3), borderRadius: radius, borderWidth: 1,
+                style={{ flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space(1), borderRadius: radius, borderWidth: 1,
                   borderColor: on ? colors.primary : colors.lineStrong, backgroundColor: on ? colors.primary : colors.card }}>
-                <Text style={{ color: on ? '#fff' : colors.ink, fontWeight: '600' }}>{r.label}</Text>
+                <Text style={{ color: on ? '#fff' : colors.ink, fontWeight: '600', textAlign: 'center' }}>{r.label}</Text>
               </Pressable>
             );
           })}

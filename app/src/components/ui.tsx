@@ -1,15 +1,20 @@
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState, type ReactNode } from 'react';
 
 import { TabIcon } from './TabIcon';
 import { colors, radius, space } from './theme';
 
-export function Screen({ children, scroll = true, padded = true }: { children: ReactNode; scroll?: boolean; padded?: boolean }) {
+// header: a ScreenHeader for screens opened from another one. The keyboard
+// pushes the page up, so it never covers the field being typed in.
+export function Screen({ children, scroll = true, padded = true, header }: { children: ReactNode; scroll?: boolean; padded?: boolean; header?: ReactNode }) {
   const inner = <View style={[padded && { padding: space(4) }, { gap: space(4) }]}>{children}</View>;
   return (
     <SafeAreaView style={s.screen} edges={['left', 'right', 'bottom']}>
-      {scroll ? <ScrollView keyboardShouldPersistTaps="handled">{inner}</ScrollView> : inner}
+      {header}
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+        {scroll ? <ScrollView keyboardShouldPersistTaps="handled">{inner}</ScrollView> : inner}
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
