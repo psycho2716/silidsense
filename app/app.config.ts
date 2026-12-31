@@ -20,7 +20,7 @@ const config: ExpoConfig = {
   owner: easOwner,
   scheme: 'silidsense',
   // Bump on EVERY change (also over-the-air updates): see CHANGELOG.md and CLAUDE.md.
-  version: '1.4.0',
+  version: '1.5.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
@@ -30,7 +30,7 @@ const config: ExpoConfig = {
   android: {
     package: process.env.ANDROID_PACKAGE ?? 'com.silidsense.app',
     adaptiveIcon: {
-      backgroundColor: '#C2410C',
+      backgroundColor: '#0B5C75',
       foregroundImage: './assets/android-icon-foreground.png',
       backgroundImage: './assets/android-icon-background.png',
       monochromeImage: './assets/android-icon-monochrome.png',
@@ -51,7 +51,7 @@ const config: ExpoConfig = {
   plugins: [
     'expo-router',
     // Logo on the brand tile (assets/brand/render.mjs makes splash-icon.png).
-    ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 200, backgroundColor: '#C2410C' }],
+    ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 200, backgroundColor: '#0B5C75' }],
     ['expo-camera', { recordAudioAndroid: false, barcodeScannerEnabled: true }],
     ['expo-notifications', { color: '#DC2626', defaultChannel: 'heat-alerts' }],
     ['expo-build-properties', { android: { minSdkVersion: 26 } }], // Android 8+
@@ -59,8 +59,8 @@ const config: ExpoConfig = {
   // EAS Update (OTA): an update reaches builds with the same runtimeVersion. Kept apart from
   // `version` so bumping the version for a JS-only change does not cut phones off from updates.
   // Change it ONLY with native changes (new native library, icon, splash, permissions, SDK),
-  // which need a new APK anyway. 1.3.0 added Bluetooth device setup.
-  runtimeVersion: '1.3.0',
+  // which need a new APK anyway. 1.3.0 added Bluetooth device setup; 1.5.0 the new icon and splash.
+  runtimeVersion: '1.5.0',
   updates: { url: `https://u.expo.dev/${easProjectId}` },
   experiments: { typedRoutes: true },
   extra: {

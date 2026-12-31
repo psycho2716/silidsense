@@ -1,6 +1,6 @@
 # SilidSense design notes
 
-## App direction (proposed 2026-12-31, waiting for the owner's OK)
+## App direction (approved by the owner 2026-12-31)
 
 **Who.** Teachers in a hot classroom and the school admin, on Android phones, often in bright light, not
 technical. Students read the classroom screen.
@@ -13,7 +13,7 @@ Each room is a thermometer on its side, with a notch where alerts begin, then on
 classroom screen's tip and the distance to the alert. A "door sign" (a big level-coloured block) was the
 other candidate; it shows the level but not how close the room is to alerting.
 
-**Colour.** Warm colours belong to the heat scale only. The old burnt orange sat inside that scale, so
+**Colour.** Warm colours belong to the heat scale only. The old shade blue sat inside that scale, so
 every button looked like a warning; everything you tap is now a cool "shade" blue.
 
 | Token | Hex | From | Job | Contrast on wall / white |
@@ -30,7 +30,8 @@ Heat colours stay as on the classroom screen; text on green is now dark (5.2:1, 
 
 **Type.** The phone's own Roboto; readings heavy and tabular.
 
-**Layout.** One column. Lists are rows with lines; a card only for the room you are in.
+**Layout.** One column. Lists are rows with lines and page parts are
+sections divided by lines; a card only for the room you are in and for things that need action.
 
 ```
 Room 204                        43.0 °C
@@ -42,7 +43,6 @@ Water break, cool down. 1.0 °C over the alert.
 
 **Rules.** No warm colour on a button. No decorative motion. No state shown by colour alone.
 
-The logo, icon, splash and emails below still use the old orange.
 
 ## Logo
 
@@ -58,15 +58,15 @@ The mark is a classroom door on its threshold, with a thermometer cut into it re
 
 The arch with its step also reads a little like an alert bell, which suits a heat-alert app.
 
-**Colours** (still the old app colours; see the proposal above, `app/src/components/theme.ts` and `app/src/lib/heatIndex.ts`):
+**Colours** (the app's, `app/src/components/theme.ts`; the reading's yellow is the Caution level):
 
 | Role | Hex | Where else |
 |---|---|---|
-| Tile, cut-outs | `#C2410C` burnt orange | `colors.primary` |
+| Tile, cut-outs | `#0B5C75` shade blue | `colors.primary` |
 | Door, threshold | `#FFFFFF` | |
 | Reading | `#FACC15` caution yellow | the "Caution" heat level |
-| Wordmark ink | `#1C1917` | `colors.ink` |
-| Paper (email header) | `#FFF7ED` | `colors.bg` |
+| Wordmark ink | `#132A33` | `colors.ink` |
+| Paper (email header) | `#F3F7F8` | `colors.bg` |
 
 **Files.** `app/assets/brand/silidsense-logo.svg` is the only source. After changing it, run
 `cd app && node assets/brand/render.mjs` (needs Playwright with Chromium) to make every size:
@@ -85,7 +85,7 @@ The arch with its step also reads a little like an alert bell, which suits a hea
 
 `assets/brand/concepts/` keeps the rejected concepts (A house, B first door, C window) for the record.
 
-**Wordmark.** "Silid" in ink, "Sense" in burnt orange, one word, Inter Display Bold (falls back to Roboto).
+**Wordmark.** "Silid" in ink, "Sense" in shade blue, one word, Inter Display Bold (falls back to Roboto).
 Placed to the right of the mark; the gap is 28% of the mark's height, and the text is vertically centred on it.
 
 **Clear space and size.** Keep clear space around the tile of at least a quarter of its width.
@@ -98,7 +98,7 @@ update does not change them.
 
 ## Emails
 
-`supabase/templates/make.mjs` builds the Auth emails from one layout: paper background `#FFF7ED`,
-the email header, a white card (16 px radius) with a 22 px bold title, 16 px body text `#44403C`,
-one burnt-orange button or a dashed-border code box, and a small grey footer with the RA 10173 note.
+`supabase/templates/make.mjs` builds the Auth emails from one layout: paper background `#F3F7F8`,
+the email header, a white card (16 px radius) with a 22 px bold title, 16 px body text `#2F4650`,
+one blue button or a dashed-border code box, and a small grey footer with the RA 10173 note.
 If the header image changes, re-upload it to `brand/email-header.png` (Storage) as well.

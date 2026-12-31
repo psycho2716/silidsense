@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert as RNAlert, FlatList, Pressable, Text, View } from 'react-native';
 
 import { colors, space } from '@/components/theme';
-import { Button, Card, ErrorText, Loading, Muted, Row } from '@/components/ui';
+import { Button, ErrorText, Loading, Muted, Row } from '@/components/ui';
 import { accounts as loadAccounts, reviewAccount, type AccountStatus, type Profile } from '@/lib/api';
 import { formatDateTimeManila } from '@/lib/time';
 
@@ -62,21 +62,21 @@ export default function Accounts() {
       <Row style={{ padding: space(4), paddingBottom: 0, flexWrap: 'wrap' }}>
         {TABS.map((t) => (
           <Pressable key={t.key} onPress={() => switchTab(t.key)} accessibilityRole="button" accessibilityState={{ selected: tab === t.key }}
-            style={{ paddingVertical: space(2), paddingHorizontal: space(3), borderRadius: 999, borderWidth: 1, borderColor: colors.line,
+            style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: space(3), borderRadius: 999, borderWidth: 1, borderColor: tab === t.key ? colors.primary : colors.lineStrong,
               backgroundColor: tab === t.key ? colors.primary : colors.card }}>
             <Text style={{ color: tab === t.key ? '#fff' : colors.ink, fontWeight: '600' }}>{t.label}</Text>
           </Pressable>
         ))}
       </Row>
       <FlatList
-        contentContainerStyle={{ padding: space(4), gap: space(3) }}
+        contentContainerStyle={{ padding: space(4) }}
         data={rows ?? []}
         keyExtractor={(p) => p.id}
         ListHeaderComponent={<View>{error ? <ErrorText>{error}</ErrorText> : null}{rows === null ? <Loading /> : null}
           {tab === 'pending' ? <Muted>Approve only people on the school’s teacher list.</Muted> : null}</View>}
         ListEmptyComponent={rows ? <Muted>{EMPTY[tab]}</Muted> : undefined}
         renderItem={({ item: p }) => (
-          <Card>
+          <View style={{ paddingVertical: space(4), gap: space(2), borderBottomWidth: 1, borderBottomColor: colors.line }}>
             <Text style={{ fontSize: 17, fontWeight: '700', color: colors.ink }}>{p.full_name}</Text>
             <Muted>{p.employee_no ? `Employee no. ${p.employee_no} · ` : ''}requested {formatDateTimeManila(p.created_at)}</Muted>
             {p.status === 'pending' ? (
@@ -89,7 +89,7 @@ export default function Accounts() {
             ) : (
               <Button title="Approve" kind="secondary" onPress={() => act(p, 'approved')} busy={busy === p.id + 'approved'} />
             )}
-          </Card>
+          </View>
         )}
       />
     </View>

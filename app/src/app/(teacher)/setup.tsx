@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Switch, Text } from 'react-native';
 
 import { colors } from '@/components/theme';
-import { Button, Card, ErrorText, Muted, Row, Screen, Title } from '@/components/ui';
+import { Button, Card, ErrorText, Muted, Row, Screen, Section, Title } from '@/components/ui';
 import { askNotificationPermission } from '@/hooks/usePush';
 import { requestWatchPermissions } from '@/hooks/useRoomWatch';
 import { signOut } from '@/lib/api';
@@ -52,21 +52,20 @@ export default function Setup() {
         <Button title="Send test alert" kind="secondary" onPress={() => RoomWatch?.showTestAlert('Test room')} disabled={!t.available} />
       </Card>
 
-      <Card>
-        <Title>If alerts do not arrive</Title>
+      <Section title="If alerts do not arrive">
         <Muted>In the app settings, set Battery to “Unrestricted”.</Muted>
         <Button title="Open app settings" kind="secondary" onPress={() => Linking.openSettings()} />
         <Row style={{ justifyContent: 'space-between' }}>
           <Muted style={{ flex: 1 }}>Show a small “Watching rooms” notice so the phone keeps SilidSense running</Muted>
           <Switch value={fg} onValueChange={(v) => { setFg(v); RoomWatch?.setForegroundMode(v); }} accessibilityLabel="Keep watching notification" />
         </Row>
-      </Card>
+      </Section>
 
-      <Card>
+      <Section title="Your account">
         <Muted>Signed in as {profile?.full_name}{profile?.employee_no ? ` (${profile.employee_no})` : ''}</Muted>
         <Button title="Sign out" kind="secondary" onPress={async () => { RoomWatch?.reset(); await signOut(); }} />
         <Muted>{versionLabel()}</Muted>
-      </Card>
+      </Section>
     </Screen>
   );
 }

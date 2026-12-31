@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320"><g transform="translate(48 48) scale(0.4375)"><rect width="512" height="512" rx="113" fill="#C2410C"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320"><g transform="translate(48 48) scale(0.4375)"><rect width="512" height="512" rx="113" fill="#0B5C75"/>
     
     <path data-part="ink" d="M128 392 L128 236 A128 128 0 0 1 384 236 L384 392 Z" fill="#FFFFFF"/>
     <rect data-part="ink" x="84" y="380" width="344" height="48" rx="24" fill="#FFFFFF"/>
     
-    <rect data-part="cut" x="222" y="138" width="68" height="200" rx="34" fill="#C2410C"/>
-    <circle data-part="cut" cx="256" cy="318" r="62" fill="#C2410C"/>
+    <rect data-part="cut" x="222" y="138" width="68" height="200" rx="34" fill="#0B5C75"/>
+    <circle data-part="cut" cx="256" cy="318" r="62" fill="#0B5C75"/>
     <rect data-part="ink" x="240" y="190" width="32" height="140" rx="16" fill="#FACC15"/>
     <circle data-part="ink" cx="256" cy="318" r="40" fill="#FACC15"/>
-  </g><text x="334.72" y="160" dominant-baseline="central" font-family="Inter Display, Inter, Roboto, Arial, sans-serif" font-weight="700" font-size="150" letter-spacing="-0.01em" fill="#1C1917">Silid<tspan fill="#C2410C">Sense</tspan></text></svg>
+  </g><text x="334.72" y="160" dominant-baseline="central" font-family="Inter Display, Inter, Roboto, Arial, sans-serif" font-weight="700" font-size="150" letter-spacing="-0.01em" fill="#132A33">Silid<tspan fill="#0B5C75">Sense</tspan></text></svg>

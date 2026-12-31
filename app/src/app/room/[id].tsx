@@ -3,8 +3,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert as RNAlert, Text, View } from 'react-native';
 
 import { HistoryChart } from '@/components/HistoryChart';
+import { Reading } from '@/components/Reading';
+import { extraStatus } from '@/components/RoomCard';
 import { colors, space } from '@/components/theme';
-import { Button, Card, ErrorText, HeatNumber, LevelBadge, Loading, Muted, Row, Screen, Title } from '@/components/ui';
+import { Button, Card, ErrorText, HeatNumber, Loading, Muted, Row, Screen, Section, Title } from '@/components/ui';
 import { useRooms } from '@/hooks/useRooms';
 import { alerts as loadAlerts, unpairDevice, type AlertRow } from '@/lib/api';
 import { roomState, statusText } from '@/lib/dashboard';
@@ -37,6 +39,8 @@ export default function RoomPage() {
   const hi = live?.heatIndexC ?? room.heat_index_c;
   const state = roomState(room, now);
   const online = state !== 'offline' && state !== 'sensor';
+  const status = statusText(room, now, formatTimeManila);
+  const detail = online || live ? extraStatus(status) : status;
 
   const remove = () => {
     RNAlert.alert(`Remove ${room.name}?`, 'You will stop getting this room’s alerts. You can add it again by scanning its code.', [
@@ -56,23 +60,22 @@ export default function RoomPage() {
   return (
     <Screen>
       <Title>{room.name}</Title>
-      <Card>
+      <View style={{ gap: space(3) }}>
         <Row style={{ justifyContent: 'space-between' }}>
           <Muted>{room.building || ' '}</Muted>
           {isCurrent ? <Text style={{ color: colors.primary, fontWeight: '700' }}>You are here</Text> : null}
         </Row>
         <HeatNumber value={online || live ? hi : null} />
-        {(online || live) && hi !== null ? (
-          <LevelBadge heatIndexC={hi} label={room.class_cancelled || live?.classCancelled ? 'CLASS CANCELLED' : undefined} />
-        ) : null}
-        <Muted>{statusText(room, now, formatTimeManila)}</Muted>
+        <Reading value={online || live ? hi : null} limit={room.heat_index_limit}
+          cancelled={room.class_cancelled || !!live?.classCancelled} unknown={state === 'offline' ? 'Offline' : 'Sensor problem'} />
+        {detail ? <Muted>{detail}</Muted> : null}
         <Muted>
           Temp {formatC(room.temperature_c)} · Humidity {room.humidity_pct === null ? '–' : `${Math.round(room.humidity_pct)}%`}
           {room.recorded_at ? ` · saved ${formatTimeManila(room.recorded_at)}` : ''}
           {live ? ' · live by Bluetooth' : ''}
         </Muted>
         <Muted>Alerts from {formatLimit(room.heat_index_limit)}, {formatClock(room.monitor_start)} to {formatClock(room.monitor_end)}, Monday to Friday</Muted>
-      </Card>
+      </View>
 
       {room.open_alert_id ? (
         <Card style={{ borderColor: colors.danger, borderWidth: 2 }}>
@@ -84,13 +87,11 @@ export default function RoomPage() {
         </Card>
       ) : null}
 
-      <Card>
-        <Title>Heat index history</Title>
+      <Section title="Heat index history">
         <HistoryChart roomId={room.room_id} limit={room.heat_index_limit} />
-      </Card>
+      </Section>
 
-      <Card>
-        <Title>Recent alerts</Title>
+      <Section title="Recent alerts">
         {history === null ? <Loading /> : history.length === 0 ? <Muted>No alerts yet.</Muted> : null}
         {history?.map((a) => (
           <View key={a.id} style={{ paddingVertical: space(2), borderTopWidth: 1, borderTopColor: colors.line }}>
@@ -102,7 +103,7 @@ export default function RoomPage() {
             </Muted>
           </View>
         ))}
-      </Card>
+      </Section>
 
       <ErrorText>{error}</ErrorText>
       {room.device_id ? (

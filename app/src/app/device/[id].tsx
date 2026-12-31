@@ -5,7 +5,7 @@ import { useCallback, useState } from 'react';
 import { Alert as RNAlert, Pressable, Text, View } from 'react-native';
 
 import { colors, radius, space } from '@/components/theme';
-import { Button, Card, ErrorText, Field, Loading, Muted, Row, Screen, Title } from '@/components/ui';
+import { Button, Card, ErrorText, Field, Loading, Muted, Row, Screen, Section, Title } from '@/components/ui';
 import {
   adminDeleteDevice, adminDevices, adminResetDevice, adminSetDeviceDisabled, adminUpdateDevice, roomOverview, updateRoomSettings,
 } from '@/lib/api';
@@ -90,7 +90,9 @@ export default function DeviceDetail() {
     <Screen>
       <Title>{d.name}</Title>
       <Card>
-        <Title>{STATUS_TEXT[st]}</Title>
+        <Text style={{ fontSize: 22, fontWeight: '800', color: st === 'online' ? colors.ok : st === 'offline' || st === 'sensor' ? colors.danger : colors.ink }}>
+          {STATUS_TEXT[st]}
+        </Text>
         <Muted>{STATUS_HELP[st]}</Muted>
         <Muted>
           {d.last_seen_at ? `Last heard from ${formatDateTimeManila(d.last_seen_at)}. ` : ''}
@@ -103,8 +105,7 @@ export default function DeviceDetail() {
         {note('off')}
       </Card>
 
-      <Card>
-        <Title>Room and alerts</Title>
+      <Section title="Room and alerts">
         <Field label="Room name" value={name} onChangeText={setName} maxLength={24} />
         <Field label="Building" value={building} onChangeText={setBuilding} maxLength={60} />
         <Field label="Alert teachers from this heat index (°C)" value={limit} onChangeText={setLimit} keyboardType="decimal-pad" />
@@ -121,7 +122,7 @@ export default function DeviceDetail() {
             return (
               <Pressable key={r.key} onPress={() => setSignal(r.signal)} accessibilityRole="radio" accessibilityState={{ selected: on }}
                 style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: space(3), borderRadius: radius, borderWidth: 1,
-                  borderColor: on ? colors.primary : colors.line, backgroundColor: on ? colors.primary : colors.card }}>
+                  borderColor: on ? colors.primary : colors.lineStrong, backgroundColor: on ? colors.primary : colors.card }}>
                 <Text style={{ color: on ? '#fff' : colors.ink, fontWeight: '600' }}>{r.label}</Text>
               </Pressable>
             );
@@ -130,10 +131,9 @@ export default function DeviceDetail() {
         <Muted>Teachers’ phones use this to tell that they are in the room.</Muted>
         <Button title="Save" onPress={saveRoom} busy={busy === 'save'} />
         {note('save')}
-      </Card>
+      </Section>
 
-      <Card>
-        <Title>Reset or remove</Title>
+      <Section title="Reset or remove">
         <Muted>Reset erases the device’s Wi-Fi and key so it can be set up again. The room and its history stay.</Muted>
         {st !== 'disabled' && st !== 'resetting' && st !== 'waiting' ? (
           <Button title="Reset device" kind="secondary" busy={busy === 'reset'}
@@ -161,7 +161,7 @@ export default function DeviceDetail() {
               }
             })} />
         {note('remove')}
-      </Card>
+      </Section>
     </Screen>
   );
 }

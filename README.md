@@ -115,7 +115,7 @@ To redeploy after a change (CLI 3.x):
    **Local build** (no EAS quota; the first APK was built this way on 2026-12-26): `npx eas-cli build -p android --profile preview --local` with JDK 17 (`JAVA_HOME`), the Android SDK (`ANDROID_HOME`: platform `android-37.0`, build-tools 37.0.0, NDK 27.1.12297006, CMake 3.22.1). It takes about 25 minutes on 4 cores. Local builds do not load EAS *file* variables, so put `google-services.json` in `app/` for the build and delete it afterwards (do not commit it). The signing key stays on EAS, so local and cloud builds can be installed over each other.
 5. **Over-the-air updates (EAS Update)** are set up: `expo-updates` is installed, `app.config.ts` has the update URL and its `runtimeVersion`, and each build profile in `eas.json` has a channel of the same name (`development`, `preview`, `production`), each pointing at a branch of the same name. `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are also EAS environment variables, because `eas update` does not read the `env` block of `eas.json`.
    - Publish a JS-only change to the preview APKs: `cd app && npx eas-cli update --channel preview --environment preview --message "..."`. Phones get it after up to two full restarts of the app (one downloads, the next runs it).
-   - **Versions:** `version` goes up with every change (CHANGELOG.md, rules in CLAUDE.md) and is shown in the app. An update only reaches builds with the same `runtimeVersion` (now `1.3.0`), which changes only with native changes (a new native library, icon, splash, permissions, SDK upgrade); those need a new build.
+   - **Versions:** `version` goes up with every change (CHANGELOG.md, rules in CLAUDE.md) and is shown in the app. An update only reaches builds with the same `runtimeVersion` (now `1.5.0`), which changes only with native changes (a new native library, icon, splash, permissions, SDK upgrade); those need a new build.
    - Builds made before 2026-12-27 have no `expo-updates` and never receive updates; install a newer APK once.
 6. Teachers install the APK from the build link or its QR code. Register the free Android developer account for student projects before the pilot (Google's 2027 sideloading verification).
 
@@ -125,7 +125,7 @@ Wiring, flashing and setup are in `docs/installation-guide.md`. In short: flash 
 
 The device trusts only the Google Trust Services and ISRG roots (`firmware/src/root_ca.h`) and refuses plain HTTP. Supabase has dropped the old CBC TLS 1.2 ciphers; the ESP32 uses AES-GCM, so this is fine.
 
-**Updating an existing deployment to 1.3.0** (in this order): apply migration `20261231010000_admin_manages_devices`, redeploy the `readings` function, install the new APK, then flash the new firmware. A device flashed with 2.0.0 does not know its old Wi-Fi, so it shows the setup code once; set it up again from its page in the app.
+**Updating an existing deployment to 1.5.0** (in this order): apply migration `20261231010000_admin_manages_devices`, redeploy the `readings` function, install the new APK, then flash the new firmware. A device flashed with 2.0.0 does not know its old Wi-Fi, so it shows the setup code once; set it up again from its page in the app.
 
 ## 6. Pilot checklist (real hardware, from the plan's targets)
 

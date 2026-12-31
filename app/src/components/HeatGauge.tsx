@@ -20,7 +20,7 @@ export function HeatGauge({ value, limit, compact }: { value: number | null; lim
     <View accessible accessibilityLabel={value === null ? 'No reading' : `Heat index ${value.toFixed(1)}, alert at ${limit}`}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <View style={{ width: bulb, height: bulb, borderRadius: bulb / 2, backgroundColor: fill, zIndex: 1 }} />
-        <View style={{ flex: 1, height: h, marginLeft: -4, backgroundColor: '#E1E9EC', borderTopRightRadius: h, borderBottomRightRadius: h, overflow: 'hidden' }}>
+        <View style={{ flex: 1, height: h, marginLeft: -4, backgroundColor: colors.track, borderTopRightRadius: h, borderBottomRightRadius: h, overflow: 'hidden' }}>
           {value !== null ? <View style={{ width: `${Math.max(3, gaugePosition(value))}%`, height: h, backgroundColor: fill }} /> : null}
         </View>
       </View>

@@ -7,6 +7,7 @@ export const colors = {
   muted: '#4D636D',
   line: '#D3DEE2',
   lineStrong: '#7A8F99', // borders of things you type in or tap
+  track: '#E1E9EC',     // the empty part of a thermometer
   primary: '#0B5C75',   // shade: the one "act" colour
   primaryInk: '#FFFFFF',
   danger: '#B42318',

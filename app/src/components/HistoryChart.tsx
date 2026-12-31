@@ -42,8 +42,8 @@ export function HistoryChart({ roomId, limit }: { roomId: string; limit: number 
       <Row>
         {(['day', 'week', 'month'] as Period[]).map((p) => (
           <Pressable key={p} onPress={() => { if (p !== period) { setPoints(null); setPeriod(p); } }} accessibilityRole="button" accessibilityState={{ selected: p === period }}
-            style={{ paddingVertical: space(2), paddingHorizontal: space(3), borderRadius: 999,
-              backgroundColor: p === period ? colors.primary : colors.card, borderWidth: 1, borderColor: colors.line }}>
+            style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: space(3), borderRadius: 999,
+              backgroundColor: p === period ? colors.primary : colors.card, borderWidth: 1, borderColor: p === period ? colors.primary : colors.lineStrong }}>
             <Text style={{ color: p === period ? '#fff' : colors.ink, fontWeight: '600' }}>{p === 'day' ? 'Today' : p === 'week' ? '7 days' : '30 days'}</Text>
           </Pressable>
         ))}

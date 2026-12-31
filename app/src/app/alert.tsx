@@ -5,8 +5,9 @@ import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert as RNAlert } from 'react-native';
 
+import { Reading } from '@/components/Reading';
 import { colors } from '@/components/theme';
-import { Button, Card, ErrorText, HeatNumber, LevelBadge, Loading, Muted, Screen, Title } from '@/components/ui';
+import { Button, Card, ErrorText, HeatNumber, Loading, Muted, Screen, Title } from '@/components/ui';
 import { acknowledgeAlert, alerts as loadAlerts, classAction, type AlertRow } from '@/lib/api';
 import { canCancelClass, formatC, formatLimit } from '@/lib/heatIndex';
 import { useTeacher } from '@/lib/teacherContext';
@@ -105,8 +106,8 @@ export default function AlertScreen() {
       <Card style={{ borderColor: colors.danger, borderWidth: 2 }}>
         <Title>{room.name}</Title>
         <HeatNumber value={hi} />
-        {hi !== null ? <LevelBadge heatIndexC={hi} label={cancelled ? 'CLASS CANCELLED' : undefined} /> : null}
-        <Muted>Limit {formatLimit(room.heat_index_limit)}{live ? ' · live by Bluetooth' : room.recorded_at ? ` · saved ${formatTimeManila(room.recorded_at)}` : ''}</Muted>
+        <Reading value={hi} limit={room.heat_index_limit} cancelled={cancelled} />
+        <Muted>Alert at {formatLimit(room.heat_index_limit)}{live ? ' · live by Bluetooth' : room.recorded_at ? ` · saved ${formatTimeManila(room.recorded_at)}` : ''}</Muted>
         {alert === undefined ? <Loading /> : alert ? (
           <Muted>
             Alert since {formatTimeManila(alert.opened_at)} · highest {formatC(alert.peak_heat_index_c)}

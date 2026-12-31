@@ -3,11 +3,19 @@ import { Pressable, Text, View } from 'react-native';
 
 import type { RoomRow } from '@/lib/dashboard';
 import { roomState, statusText } from '@/lib/dashboard';
-import { levelFor, levelTip, limitSentence } from '@/lib/heatIndex';
+import { levelFor } from '@/lib/heatIndex';
 import { formatTimeManila } from '@/lib/time';
 import { HeatGauge } from './HeatGauge';
+import { Reading } from './Reading';
 import { colors, radius, space } from './theme';
 import { Muted, Row } from './ui';
+
+/** The status without its level name, which the word beside it already says. */
+export function extraStatus(status: string): string | null {
+  if (!status.includes(':')) return null;
+  const detail = status.slice(status.indexOf(':') + 1).trim();
+  return detail.charAt(0).toUpperCase() + detail.slice(1);
+}
 
 export function RoomCard({ room, now, onPress, liveHeatIndex, isCurrent }: {
   room: RoomRow; now: number; onPress: () => void; liveHeatIndex?: number | null; isCurrent?: boolean;
@@ -17,9 +25,7 @@ export function RoomCard({ room, now, onPress, liveHeatIndex, isCurrent }: {
   const hi = live ? liveHeatIndex ?? room.heat_index_c : null;
   const level = hi === null ? null : levelFor(hi);
   const status = statusText(room, now, formatTimeManila);
-  // The word already names the level; add the status only when it says more.
-  const detail = status.slice(status.indexOf(':') + 1).trim();
-  const extra = !live ? status : status.includes(':') ? detail.charAt(0).toUpperCase() + detail.slice(1) : null;
+  const extra = live ? extraStatus(status) : status;
   const word = level ? `${level.deped} · ${level.name}` : state === 'offline' ? 'Offline' : 'Sensor problem';
 
   return (
@@ -42,11 +48,9 @@ export function RoomCard({ room, now, onPress, liveHeatIndex, isCurrent }: {
           </Text>
         ) : null}
       </Row>
-      {isCurrent ? <Text style={{ fontSize: 26, fontWeight: '800', color: level ? colors.ink : colors.offline }}>{word}</Text> : null}
-      <HeatGauge value={hi} limit={room.heat_index_limit} compact={!isCurrent} />
-      {isCurrent && hi !== null ? (
-        <Text style={{ fontSize: 17, lineHeight: 24, color: colors.ink }}>{levelTip(hi)}. {limitSentence(hi, room.heat_index_limit)}</Text>
-      ) : null}
+      {isCurrent
+        ? <Reading value={hi} limit={room.heat_index_limit} unknown={word} />
+        : <HeatGauge value={hi} limit={room.heat_index_limit} compact />}
       {extra ? <Muted>{extra}</Muted> : null}
     </Pressable>
   );
